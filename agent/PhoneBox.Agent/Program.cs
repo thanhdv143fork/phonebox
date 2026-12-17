@@ -327,7 +327,13 @@ app.MapGet("/api/controls/spotify/callback", async (string? state, string? code,
     try { return state is not null && code is not null && await spotify.Complete(state, code, ct)
         ? Results.Text("Spotify connected. Return to PhoneBox settings; this tab can be closed.", "text/plain")
         : Results.BadRequest("Spotify sign-in expired or was refused. Start again from desktop settings."); }
-    catch { return Results.BadRequest("Spotify sign-in failed. Start again from desktop settings."); }
+    catch (Exception ex) when (!ct.IsCancellationRequested)
+    {
+        // say why (#1887): Spotify's own error, or the network failure; never the code or a token
+        var reason = ex is IOException or HttpRequestException or TaskCanceledException or JsonException ? ex.Message : ex.GetType().Name;
+        app.Logger.LogWarning("Spotify sign-in failed: {Reason}", reason);
+        return Results.BadRequest($"Spotify sign-in failed: {reason}. Start again from desktop settings.");
+    }
 });
 app.MapGet("/api/controls/obs", async (ObsMonitor obs, CancellationToken ct) => Results.Json(await obs.DeckSnapshot(ct)));
 app.MapPost("/api/controls/obs/{action}", async (string action, string? id, int? value, bool? enabled, ObsMonitor obs, CancellationToken ct) =>
@@ -578,6 +584,7 @@ app.MapGet("/api/settings", (HttpRequest req, ConfigStore cfg, HttpResponse res)
     ZaiConfig.Redact(settings); // and the Z.ai API key: "apiKeySet" instead
     MiniMaxConfig.Redact(settings); // and the MiniMax subscription key: "apiKeySet" instead
     OpenCodeGoConfig.Redact(settings); // and the OpenCode Go API key: "apiKeySet" instead
+    KimiConfig.Redact(settings); // and the Kimi for Coding API key: "apiKeySet" instead
     QuotaAccountsConfig.Redact(settings); // and the keys of the other accounts: "apiKeySet" instead
     KlipperConfig.Redact(settings); // and each Klipper printer's API key: "apiKeySet" instead
     BambuConfig.Redact(settings); // and each Bambu printer's access code: "accessCodeSet" instead

@@ -157,6 +157,9 @@ public sealed class AgentConfig
     /// <summary>OpenCode Go quotas: the API key of the plan is write-only and stays on this computer (OPENCODE_GO_API_KEY is used without one).</summary>
     [JsonPropertyName("opencodeGo")]
     public OpenCodeGoConfig OpenCodeGo { get; set; } = new();
+    /// <summary>Kimi for Coding quotas: the Kimi Code API key is write-only and stays on this computer (KIMI_CODE_API_KEY is used without one).</summary>
+    [JsonPropertyName("kimi")]
+    public KimiConfig Kimi { get; set; } = new();
     /// <summary>
     /// The other accounts of the plans that are read with an API key (Z.ai, Ollama Cloud, the MiniMax Token Plan):
     /// each one gets a card of its own, next to the provider's own card. The keys are write-only and stay on this
@@ -360,6 +363,11 @@ public sealed class AgentConfig
     /// OpenCode Go is not in the default provider list, so this stays false until someone picks it.
     /// </summary>
     public bool ShowOpenCodeGoQuota() => ShowProviderQuota("opencodego");
+    /// True when an enabled page (including enabled Smart Stack children) shows Kimi for Coding quotas: a Quotas or
+    /// CodexBar widget, or a Clock with its status line, whose providers include Kimi, or a Quota ring set to Kimi.
+    /// Kimi is not in the default provider list, so this stays false until someone picks it.
+    /// </summary>
+    public bool ShowKimiQuota() => ShowProviderQuota("kimi");
 
     /// <summary>
     /// True when an enabled page (including enabled Smart Stack children) shows Command Code quotas: a Quotas or CodexBar
@@ -678,6 +686,12 @@ public sealed class DisplayConfig
     // a hand-edited number or object reads as "slide" instead of stopping the whole file from loading
     [JsonConverter(typeof(LenientStringJsonConverter))]
     public string PageAnimation { get; set; } = "slide";
+    /// <summary>How far a finger slides sideways before the page starts to turn (#1875): "normal" (the browser's own pan,
+    /// a few pixels; the default), "short" (about 3 mm) or "long" (a sixth of the page), which keep a tap whose finger
+    /// slips a tap, or "off" (only the dots, the page bar and the volume keys turn the page). Anything else reads as
+    /// "normal".</summary>
+    [JsonConverter(typeof(LenientStringJsonConverter))]
+    public string PageSwipe { get; set; } = "normal";
     /// <summary>Pages in a ring: past the last page the first one comes in under the finger like any other page turn, and
     /// the other way round (#1666). Off by default; with reduced motion, e-ink or fewer than three pages the ends keep
     /// today's jump. A malformed value (null, a string) reads as off.</summary>
@@ -1333,6 +1347,8 @@ public class RuleCondition
                 foreach (var leaf in c.Leaves()) yield return leaf;
     }
 
+    public bool HasDiscordEvent() => Leaves().Any(c => c.When is "discord-joined" or "discord-left");
+
     /// <summary>Whether any trigger of this condition is <paramref name="trigger"/>, nested ones included.</summary>
     public bool Uses(string trigger) => Leaves().Any(l => l.When == trigger);
 
@@ -1401,7 +1417,7 @@ public sealed class RuleConfig : RuleCondition
     public string? LoadProblem { get; set; }
 
     public static readonly string[] Triggers = ["session-waiting", "session-busy", "media-playing", "process-running", "app-in-front", "mic-in-use", "camera-in-use", "obs-live", "calendar-event", "calendar-soon",
-        "cpu-above", "cpu-temp-above", "phone-battery-temp-above", "phone-battery-below", "phone-battery-above", "idle", "time", "push", "quota-above", "quota-below", "quota-error", "quota-stale", "review-requested", "ci-failed", "battery-low", "ping-high", "website-down", "trello-due", "mail-unread", "always"];
+        "cpu-above", "cpu-temp-above", "phone-battery-temp-above", "phone-battery-below", "phone-battery-above", "idle", "time", "push", "quota-above", "quota-below", "quota-error", "quota-stale", "review-requested", "ci-failed", "battery-low", "ping-high", "website-down", "trello-due", "mail-unread", "always", "discord-joined", "discord-left"];
     public static readonly string[] Actions = ["goto", "notify", "push", "shortcut", "night"];
 }
 
@@ -1610,6 +1626,32 @@ public sealed class OpenCodeGoConfig
     {
         if (proposed?.OpenCodeGo is not { ApiKey: null } opencodeGo || stored.ApiKey is null) return false;
         opencodeGo.ApiKey = stored.ApiKey;
+        return true;
+    }
+}
+
+/// <summary>
+/// Kimi for Coding: the Kimi Code API key is write-only and stays on this computer (KIMI_CODE_API_KEY is used without
+/// one). The quota is read from api.kimi.com, the documented host of the Kimi Code usage endpoint.
+/// </summary>
+public sealed class KimiConfig
+{
+    public string? ApiKey { get; set; }
+
+    /// <summary>The settings page's copy: "apiKeySet" instead of the key, as for the other keys.</summary>
+    internal static void Redact(System.Text.Json.Nodes.JsonObject config)
+    {
+        if (config["kimi"] is not System.Text.Json.Nodes.JsonObject kimi) return;
+        var set = kimi["apiKey"] is System.Text.Json.Nodes.JsonValue v && v.TryGetValue<string>(out var k) && k.Length > 0;
+        kimi.Remove("apiKey");
+        kimi["apiKeySet"] = set;
+    }
+
+    /// <summary>A save without a key (the page never had it) keeps the stored one; "" clears it.</summary>
+    internal static bool KeepApiKey(AgentConfig? proposed, KimiConfig stored)
+    {
+        if (proposed?.Kimi is not { ApiKey: null } kimi || stored.ApiKey is null) return false;
+        kimi.ApiKey = stored.ApiKey;
         return true;
     }
 }
@@ -1839,6 +1881,7 @@ public sealed partial class ConfigStore(string path)
         kept |= ZaiConfig.KeepApiKey(proposed, current.Zai);
         kept |= MiniMaxConfig.KeepApiKey(proposed, current.MiniMax);
         kept |= OpenCodeGoConfig.KeepApiKey(proposed, current.OpenCodeGo);
+        kept |= KimiConfig.KeepApiKey(proposed, current.Kimi);
         kept |= QuotaAccountsConfig.KeepApiKeys(proposed, current);
         kept |= KlipperConfig.KeepApiKeys(proposed, current.Klipper);
         kept |= BambuConfig.KeepAccessCodes(proposed, current.Bambu);
@@ -2163,7 +2206,7 @@ public sealed partial class ConfigStore(string path)
         c.Plugins ??= new(StringComparer.Ordinal);
         // The same ids as the checkboxes in settings.html (cb_claude, cb_codex, cb_antigravity, cb_grok, cb_ollama, cb_vibe,
         // cb_opencode, cb_zai, cb_minimax, cb_commandcode, cb_cline, cb_kiro). OpenCode's quota comes from CodexBar (codexbar usage --provider opencode) (#1295).
-        c.CodexBar.Providers = (c.CodexBar.Providers ?? []).Where(p => p is "claude" or "codex" or "antigravity" or "grok" or "ollama" or "vibe" or "opencode" or "opencodego" or "zai" or "minimax" or "commandcode" or "cline" or "kiro").Distinct().ToArray();
+        c.CodexBar.Providers = (c.CodexBar.Providers ?? []).Where(p => p is "claude" or "codex" or "antigravity" or "grok" or "ollama" or "vibe" or "opencode" or "opencodego" or "zai" or "minimax" or "kimi" or "commandcode" or "cline" or "kiro").Distinct().ToArray();
         c.CodexBar.PageSize = Math.Clamp(c.CodexBar.PageSize, 0, 6);
         c.CodexBar.RotateInterval = Math.Clamp(c.CodexBar.RotateInterval, 2, 300);
         // the same rules as claude.extraCredentialDirs, and never ~/.codex itself: it is read already
@@ -2211,6 +2254,7 @@ public sealed partial class ConfigStore(string path)
         c.Display.PageBar = c.Display.PageBar is "dots" or "auto" or "bar" or "hidden" ? c.Display.PageBar : "dots";
         c.Display.PageBarSide = c.Display.PageBarSide is "bottom" or "left" or "right" ? c.Display.PageBarSide : "bottom";
         c.Display.PageAnimation = c.Display.PageAnimation is "fade" or "zoom" ? c.Display.PageAnimation : "slide";
+        c.Display.PageSwipe = c.Display.PageSwipe is "off" or "short" or "long" ? c.Display.PageSwipe : "normal";
         c.Display.ControlsSide = c.Display.ControlsSide is "left" or "right" ? c.Display.ControlsSide : "none";
         c.Display.IdleReturnSec = Math.Clamp(c.Display.IdleReturnSec, 0, 3600);
         c.Display.IdleDimMin = Math.Clamp(c.Display.IdleDimMin, 0, 1440);
@@ -2470,6 +2514,9 @@ public sealed partial class ConfigStore(string path)
         c.OpenCodeGo ??= new();
         // a key of only spaces is no key: a stored one was put back before Normalize, and "" removes it
         c.OpenCodeGo.ApiKey = string.IsNullOrWhiteSpace(c.OpenCodeGo.ApiKey) ? null : c.OpenCodeGo.ApiKey.Trim();
+        c.Kimi ??= new();
+        // a key of only spaces is no key: a stored one was put back before Normalize, and "" removes it
+        c.Kimi.ApiKey = string.IsNullOrWhiteSpace(c.Kimi.ApiKey) ? null : c.Kimi.ApiKey.Trim();
         if (string.IsNullOrWhiteSpace(c.Obs.Url)) c.Obs.Url = ObsConfig.DefaultUrl;
         c.HomeAssistant ??= new();
         c.HomeAssistant.Url = string.IsNullOrWhiteSpace(c.HomeAssistant.Url) ? null : c.HomeAssistant.Url.Trim().TrimEnd('/');
@@ -2666,7 +2713,13 @@ public sealed partial class ConfigStore(string path)
             if (c.When == "push" && ReleaseValue(c.Op, c.Arg, c.ReleaseArg, out _) is { } release) return $"Rule '{name}': {release}";
             return null;
         }
-        return Walk(r, 0);
+        if (Walk(r, 0) is { } error) return error;
+        if (!r.HasDiscordEvent()) return null;
+        if (r.ForSec > 0 || r.Then == "night")
+            return $"Rule '{name}': Discord events cannot use forSec or night";
+        static bool Negated(RuleCondition c) =>
+            (c.Not && c.HasDiscordEvent()) || (c.IsGroup && c.Conditions?.Any(x => x is not null && Negated(x)) == true);
+        return Negated(r) ? $"Rule '{name}': Discord events cannot be negated" : null;
     }
 
     /// <summary>Expands templates, migrates the old fixed pages, keeps widgets on the grid and makes ids unique.</summary>

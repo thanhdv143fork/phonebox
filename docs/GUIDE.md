@@ -68,7 +68,7 @@ output port. Missing integrations display their setup state. See the [setup and 
 
 ## Pages & templates
 
-Every page is a 12 × 6 grid. Start a page from one of the 34 templates (or from scratch) and change anything.
+Every page is a 12 × 6 grid. Start a page from one of the 35 templates (or from scratch) and change anything.
 
 | | |
 |---|---|
@@ -121,7 +121,7 @@ The default **Bytes per second** shows the same rate as 22 KB/s. The minimum net
 |---|---|
 | **Time** | Clock (with status line and weather) · Analog clock (any time zone) · **Word clock** · World clocks · Calendar · **Next up** · Time progress (day / week / month / year) · Countdown · **Prayer times** (offline daily Islamic prayer times with live countdown) · Pomodoro · **Focus history** · Quick timer · Stopwatch · **Next alarm** (the phone's next alarm, the one in the status bar, with a countdown; tap to open it in the app that set it; phone app only) |
 | **Weather & sky** | Weather · Forecast (hourly / 7 days) · Sun & moon (daylight left, UV, moon phase) · **Moon** · Air quality (European AQI, PM2.5, PM10, O₃, NO₂) |
-| **Computer** | **Rules** (which hold, pause) · **Battery care** · On air (microphone / camera / OBS) · OBS Studio (live, recording, scenes) · **Dictation** (speak on the phone, typed on the PC; the app asks for the microphone on first use. With **Show a text field and keys**, type with the phone's keyboard too, with Enter, Backspace, Esc, Tab, the arrows and Ctrl / Alt / Shift for the next key) · **App console** (Windows: keys and a dial for the app in front, set per app in Settings › General; use the focused app's process name from Task Manager's Details tab; packaged Store apps can all show up as `ApplicationFrameHost` and terminal tabs as `WindowsTerminal`, so a profile for those names covers all of them. Every combo is held for 40 ms, which a game polling the keyboard needs to see it; if a game still ignores the keys, turn on **Game mode: send hardware scan codes** there. A game running as administrator blocks input from a normal program (Windows UIPI), so PhoneBox has to run as administrator too for its keys to reach it) · **Steam library** (installed games with covers, most recently played first; starting a game only when the widget allows it) · **Computer time** (Windows: time per app today and over the last 7 days, off until you [turn it on](#computer-time)) · Device batteries (headphones, mice, keyboards) · Docker / Podman (containers, start / stop) · Metric tile (**Show the model and more sensors**, off by default: a CPU or GPU tile names the model in its label and shows temperature and power below it, the GPU tile also the fan, memory and clock) · Gauge · Chart · GPU details · Memory & disks · Top processes · Processes · Now playing · Radio · Volume · **Spectrum bars** (Windows, and Linux with Show sound levels on Linux (PipeWire): a live spectrum of what the PC is playing, like the classic LED bar visualizers) · Shortcut grid · Big button (optionally filled with the shortcut's uploaded picture) · **Command** (PowerShell / bash / zsh output, refreshed every N seconds) · **Trackpad** (control PC cursor, tap to click, hold to drag, scroll) |
+| **Computer** | **Rules** (which hold, pause) · **Battery care** · On air (microphone / camera / OBS) · OBS Studio (live, recording, scenes) · **Dictation** (speak on the phone, typed on the PC; the app asks for the microphone on first use. With **Show a text field and keys**, type with the phone's keyboard too, with Enter, Backspace, Esc, Tab, the arrows and Ctrl / Alt / Shift for the next key) · **App console** (Windows: keys and a dial for the app in front, set per app in Settings › General; use the focused app's process name from Task Manager's Details tab; packaged Store apps can all show up as `ApplicationFrameHost` and terminal tabs as `WindowsTerminal`, so a profile for those names covers all of them. Every combo is held for 40 ms, which a game polling the keyboard needs to see it; if a game still ignores the keys, turn on **Game mode: send hardware scan codes** there. A game running as administrator blocks input from a normal program (Windows UIPI), so PhoneBox has to run as administrator too for its keys to reach it) · **Steam library** (installed games with covers, most recently played first; starting a game only when the widget allows it) · **Computer time** (Windows: time per app today and over the last 7 days, off until you [turn it on](#computer-time)) · Device batteries (headphones, mice, keyboards) · Docker / Podman (containers, start / stop) · Metric tile (**Show the model and more sensors**, off by default: a CPU or GPU tile names the model in its label and shows temperature and power below it, the GPU tile also the fan, memory and clock; the **Disk used** metric shows one drive's used share and used / total GB, the system drive unless **Drive** picks another) · Gauge · Chart (both with Disk too) · GPU details · Memory & disks · Top processes · Processes · Now playing · Radio · Volume · **Spectrum bars** (Windows, and Linux with Show sound levels on Linux (PipeWire): a live spectrum of what the PC is playing, like the classic LED bar visualizers) · Shortcut grid · Big button (optionally filled with the shortcut's uploaded picture) · **Command** (PowerShell / bash / zsh output, refreshed every N seconds) · **Trackpad** (control PC cursor, tap to click, hold to drag, scroll) |
 | **AI & code** | AI quotas · Quota ring · AI sessions (Claude Code, Codex, Cursor, OpenCode, Antigravity, Pi, Gentle Shell, zcode, MiniMax Code, Command Code, Hermes, Cline, Kiro; side by side, or with its **Layout** option set to List, one per row with room for the whole title) · GitHub · **GitHub stars** (the star counts of public repositories you list, with the change since yesterday and over a week; see [below](#github-stars)) · **Gitea** (the pull requests of your own Gitea server: the ones waiting for your review, your own with their CI state, and the unread notifications; read-only; see [below](#gitea) and [GITEA.md](GITEA.md)) · **llama-swap** (a local LLM router's live state: loaded models, the requests in flight, today's tokens) |
 | **Personal** | **Agenda** (Google / Outlook / iCloud calendars, or on macOS the Calendar app's own) · Note (edit it from the phone) · Checklist (resets daily; ✎ in its header adds, renames and removes items from the phone, for every phone) · Counter · Breathe · Quote · Title · Phone battery · **Apps (this device)** (the apps installed on the phone or tablet that runs the panel, with search, or only the ones named in **Apps to show**; tap one to open it; phone app only) · **Computers** (switch between paired computers) · **Photo frame** (a slideshow from a photo folder on the PC or an Immich album) |
 | **Web & data** | **Custom HTML** (your own widget, sandboxed, or a web page by its address on Android 7 or later) · **Home Assistant** (entities with their own name and icon, tap to switch) · **Home Assistant dashboard** (a dashboard as it is, see [HOME-ASSISTANT.md](HOME-ASSISTANT.md)) · **Pushed value** · **Notifications** (both fed by [webhooks](#webhooks)) · **MQTT** (the connection's state, the values of your subscriptions and, if you allow it, buttons, toggles and sliders for your actions; see [MQTT.md](MQTT.md#the-widget)) · **Bambu Lab printer** (the print's progress, the time left and when it will be done, the layer, the temperatures and the printer's camera of your Bambu Lab printers; see [below](#bambu-lab-printers) and [BAMBU.md](BAMBU.md)) · **Klipper printer** (Klipper printers with Moonraker, such as the Snapmaker U1: the progress, the time left and when it will be done, the layer, each tool head's filament and the temperatures; see [below](#klipper-printers) and [KLIPPER.md](KLIPPER.md)) · **OctoPrint printer** (printers run by OctoPrint, such as OctoPi: the progress, the time left and when it will be done, the file and the temperatures; see [below](#octoprint-printers) and [OCTOPRINT.md](OCTOPRINT.md)) · **Website status** (whether your websites are up, from a plain HTTP check the computer makes; it can hide itself while every site is up; see [below](#website-status) and [WEBSITES.md](WEBSITES.md)) · **Jellyfin** (what is playing on your Jellyfin server, what you can continue watching and what was added last, with posters; see [below](#jellyfin) and [JELLYFIN.md](JELLYFIN.md)) · **Mail** (unread counts of your IMAP accounts, counts only; see [below](#mail) and [MAIL.md](MAIL.md)) · **Task board** (your Trello cards by due date, read-only; see [below](#task-board-trello) and [TRELLO.md](TRELLO.md)) · **News feeds** (RSS and Atom feeds with categories, OPML/bulk import, and category filtering; with its "Open articles on the PC" option, a tap opens the article on the PC) · Hacker News · Exchange rates (ECB, with optional CBR rates for RUB, BCRA rates for ARS and Colombian TRM rates for COP) · Crypto prices · Image / webcam · **Camera** (a live picture from an IP camera over RTSP, pulled by ffmpeg on the PC) |
@@ -383,6 +383,8 @@ PhoneBox asks `opencode.ai/inference/go/v1/usage` every 3 minutes, only while an
 card shows the share of the rolling (5-hour), weekly and monthly windows already used, with the reset time. The key is
 never written to the log or sent to the phone.
 
+**Kimi for Coding quotas** are off by default. Paste the API key of your Kimi for Coding plan in **Kimi for Coding API key** below **Settings > General > AI quotas & CodexBar**, or set the `KIMI_CODE_API_KEY` environment variable (on Windows, `setx KIMI_CODE_API_KEY "<key>"` is enough: the agent also reads the variable saved for your user, without a restart, unless the agent itself started with `KIMI_CODE_API_KEY` set; then restart it after changing or removing the key). Then tick **Kimi for Coding** in that list (or pick it in a widget): a saved key alone does not show the card. The key is write-only: the page never shows it again, and **Remove the saved key** clears it. PhoneBox asks `api.kimi.com/coding/v1/usages` every 3 minutes, only while an enabled page shows Kimi quotas. The card shows the 5-hour, weekly and monthly windows already used, with the reset time. The key is never written to the log or sent to the phone.
+
 **Other accounts of a plan** keep more than one account of the plans that are read with an API key (Z.ai, Ollama Cloud,
 the MiniMax Token Plan). Add them in **Settings › General › AI quotas & CodexBar › Other accounts**: pick the provider,
 name the account (the card reads "Z.ai · work") and paste that account's key. The key is write-only like the provider's
@@ -620,6 +622,10 @@ days**) once it has those counts; a repository read for the first time shows onl
 repository shows *Not found, or not public*.
 
 ### Widgets that hide when they have nothing to show
+
+**Agenda** has a **Show end time for ongoing events** switch on each card, including in a Smart Stack.
+It is on by default and works independently of **Show time until next event**. Turn it off to hide the
+end time. A compact card shows **Now** and the start time, and the full card keeps the running event highlighted.
 
 **Synced lyrics**, **Notifications**, **Agenda**, **Next up** and **AI sessions** have a **Hide when ...** switch, worded
 for the widget (off by default). While it is on, the widget hides itself when it has nothing to show (a song without
@@ -881,6 +887,52 @@ to use** only; with no phone chosen it does nothing.
   standby grace) until you unlock, which needs no key event; the phone's own screen timeout then turns it off. Power
   standby for Windows lock is only available to the phone chosen in **Phone to use** over USB or Wi-Fi ADB, so a panel that connects
   only over the agent's Wi-Fi port is not covered.
+
+## Shortcut keys on Arch and Hyprland
+
+The default Linux keys name GNOME programs. The Terminal key falls back to a terminal that is installed, but the
+Calculator, Settings and System Monitor keys find nothing to start on a Hyprland setup. In **Shortcuts**, a key that runs a
+program has a **Command** field (the program, a name on your `PATH`) and an **Arguments** field; put each column of the
+table in its own field. Hyprland does not install most of these tools for you, so a key only works once its program is
+there: `playerctl`, `brightnessctl`, `grim`, `slurp` and `wl-clipboard` (for `wl-copy`) are packages of their own,
+`wpctl` comes with `wireplumber` and `xdg-open` with `xdg-utils`. Check with `command -v <program>` in a terminal.
+These are ordinary tools, so the keys are the same on any Arch and Hyprland setup, [Omarchy](https://omarchy.org) included:
+
+| Key | Command | Arguments |
+|---|---|---|
+| Terminal | `xdg-terminal-exec` (or your own: `kitty`, `alacritty`, `foot`, `ghostty`) | |
+| Files | `xdg-open` | `~` |
+| Previous, Play and pause, Next | `playerctl` | `previous`, `play-pause`, `next` |
+| Volume down | `wpctl` | `set-volume @DEFAULT_AUDIO_SINK@ 5%-` |
+| Volume up | `wpctl` | `set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+` |
+| Brightness down, up (a laptop) | `brightnessctl` | `set 5%-`, `set 5%+` |
+| Lock | `loginctl` | `lock-session` (your locker has to be listening for it) |
+
+Mute is the built-in key (`builtin:mute`), and a web address as the command opens that page in the default browser.
+
+The arguments go to the program as they are and are not read by a shell, so a pipe or a `$(...)` belongs in a small
+script that the key runs. This one copies a region of the screen to the clipboard; it stops if the selection is cancelled
+and leaves the clipboard alone if the capture fails:
+
+```sh
+#!/bin/sh
+region=$(slurp) || exit 0
+file=$(mktemp --suffix=.png) || exit 1
+grim -g "$region" "$file" && wl-copy < "$file"
+rm -f "$file"
+```
+
+Make it executable and give its path as the key's command. Omarchy ships ready-made commands for the same jobs, which you
+can use instead of writing your own: `omarchy-launch-terminal`, `omarchy-launch-browser`, `omarchy-launch-nautilus`,
+`omarchy-capture-screenshot`, `omarchy-capture-screenrecording` (argument `--fullscreen`), `omarchy-toggle-nightlight`,
+`omarchy-toggle-notification-silencing` and `omarchy-system-lock`. Try a command in a terminal first: if it works there,
+it works as a key.
+
+On a plain Hyprland setup, screen recording, night light and silencing notifications depend on what you have installed, so
+there is no one command to list. Recording is a start and a stop, so it needs a small script around the recorder you use
+(for example `gpu-screen-recorder` or `wf-recorder`); `hyprsunset` is a common night light, controlled with `hyprctl`; and
+silencing notifications is done with the client of your notification daemon (`swaync-client`, `dunstctl`, `makoctl`).
+Look up the command in that tool's own documentation and put it in a key the same way.
 
 ## Wake-on-LAN
 
@@ -1414,6 +1466,9 @@ To show whether a GitHub Copilot CLI session is working or waiting for you (also
 [Copilot CLI guide](COPILOT-CLI.md).
 
 ## Rules
+
+With Discord connected, use `discord-joined` or `discord-left` to act when someone enters or leaves your voice channel.
+See [Voice channel rules](DISCORD.md#voice-channel-rules) for filters and examples.
 
 **Settings › Rules** lets the panel react to what happens on the computer. Each rule is *when → then*:
 

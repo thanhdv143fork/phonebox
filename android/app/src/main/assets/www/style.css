@@ -12,6 +12,7 @@
   --gpu: #84cc16;
   --ram: #a78bfa;
   --swap: #f472b6;
+  --disk: #94a3b8;
   --net: #f59e0b;
   --up: #60a5fa;
   --ok: #22c55e;
@@ -128,6 +129,8 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 }
 #pager::-webkit-scrollbar { display: none; }
 #pager { transition: opacity .32s ease, filter .32s ease; }
+/* Page turns by swiping off (#1875): the pager keeps only up-and-down pans, so a sideways slide never scrolls it */
+body.no-page-swipe #pager { touch-action: pan-y; }
 #pager.fade { opacity: 0; filter: blur(8px); }
 .page {
   flex: 0 0 100vw;
@@ -3034,6 +3037,7 @@ body[data-theme="white"] {
   --cpu: #0f7067;
   --gpu: #4a6810;
   --ram: #6740a2;
+  --disk: #475569;
   --net: #825306;
   --up: #245c98;
   --ok: #17613a;
