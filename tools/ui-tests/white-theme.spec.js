@@ -27,7 +27,8 @@ test('white quota cards use contrasting arcs and labels', async ({ page }) => {
   await page.goto('/panel/style.css');
   await page.evaluate(() => {
     localStorage.setItem('pb-demo-config', JSON.stringify({
-      night: { enabled: false }, shortcuts: [], display: { theme: 'white' },
+      // used: Codex's extra "n% left" line, whose colour is checked below, shows only when the ring counts what is used
+      night: { enabled: false }, shortcuts: [], display: { theme: 'white', quotaPercent: 'used' },
       pages: [{ id: 'contrast', title: 'Contrast', widgets: [
         { id: 'quotas', type: 'quotas', x: 0, y: 0, w: 8, h: 6, options: { providers: ['codex'] } },
         { id: 'stat', type: 'stat', x: 8, y: 0, w: 4, h: 2, options: { metric: 'cpu' } },

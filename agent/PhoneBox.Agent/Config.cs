@@ -546,6 +546,9 @@ public sealed class DisplayConfig
     /// <summary>Display unit for network rates: bytes or bits per second.</summary>
     [JsonConverter(typeof(LenientStringJsonConverter))]
     public string NetworkSpeedUnit { get; set; } = "bytes";
+    /// <summary>What the quota percentages on the panel count: what is "left" (default) or what is "used".</summary>
+    [JsonConverter(typeof(LenientStringJsonConverter))]
+    public string QuotaPercent { get; set; } = "left";
     /// <summary>false ("14:05", default), true ("2:05 PM") or "auto" (follow the phone).</summary>
     [JsonConverter(typeof(Hour12JsonConverter))]
     public string Hour12 { get; set; } = "false";
@@ -2204,6 +2207,7 @@ public sealed partial class ConfigStore(string path)
         c.Display.ArtTint = ArtTintJsonConverter.Normalize(c.Display.ArtTint);
         c.Display.WeekStart = c.Display.WeekStart is "auto" or "sunday" ? c.Display.WeekStart : "monday";
         c.Display.NetworkSpeedUnit = c.Display.NetworkSpeedUnit is "bits" ? "bits" : "bytes";
+        c.Display.QuotaPercent = c.Display.QuotaPercent is "used" ? "used" : "left";
         c.Display.PageBar = c.Display.PageBar is "dots" or "auto" or "bar" or "hidden" ? c.Display.PageBar : "dots";
         c.Display.PageBarSide = c.Display.PageBarSide is "bottom" or "left" or "right" ? c.Display.PageBarSide : "bottom";
         c.Display.PageAnimation = c.Display.PageAnimation is "fade" or "zoom" ? c.Display.PageAnimation : "slide";

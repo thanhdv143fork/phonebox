@@ -1,4 +1,4 @@
-import { $, API, BROWSER, D, curPage, pages, PANEL_HEADERS, PREVIEW, LOCALE, Q_STYLE, agentClock, ago, api, bridge, cfg, cfgVersion, configMark, configReadSince, localWriteStored, loadConfig, noteFrameTouch, frameSwipe, color, cssVar, rulesPaused, toggleRulesPause, fillIcon, fmtDur, fmtHM, fmtMem, fmtReset, gotoPageRef, gpuMem, gpusOf, h, en, haptic, icon, openSheet, paceInfo, pad, pairedPcs, quotaProviders, r1, shortDur, shortGpu, store, switchPc, t, tick, toast, transport, emo, labelled, rich, tp, tpv, quotaText } from '../main.js';
+import { $, API, BROWSER, D, curPage, pages, PANEL_HEADERS, PREVIEW, LOCALE, Q_STYLE, agentClock, ago, api, bridge, cfg, cfgVersion, configMark, configReadSince, localWriteStored, loadConfig, noteFrameTouch, frameSwipe, color, cssVar, rulesPaused, toggleRulesPause, fillIcon, fmtDur, fmtHM, fmtMem, fmtReset, gotoPageRef, gpuMem, gpusOf, h, en, haptic, icon, openSheet, paceInfo, pad, pairedPcs, quotaProviders, r1, shortDur, shortGpu, store, switchPc, t, tick, toast, transport, emo, labelled, rich, tp, tpv, quotaText, quotaShown, quotaTick } from '../main.js';
 import { W } from '../registry.js';
 import { canKillAnywhere, dialEl, emptyHider, every } from './helpers.js';
 import { sameOriginFrame } from '../browser.js';
@@ -2512,7 +2512,7 @@ W.quotaring = {
       if (!l) { dial.set(0, '—'); label.textContent = `${st.logo} ${p?.name || prov}`; sub.textContent = D.quotas ? tp('No data') : tp('Waiting…'); return; }
       const pace = paceInfo(l);
       dial.style.setProperty('--qc', l.percent >= 95 ? 'var(--err)' : l.percent >= 80 ? 'var(--warn)' : 'var(--q)');
-      dial.set(l.percent, Math.round(l.percent), '%', pace?.elapsed);
+      dial.set(quotaShown(l.percent), Math.round(quotaShown(l.percent)), '%', quotaTick(pace?.elapsed));
       label.textContent = `${st.logo} ${p.name} · ${quotaText(l.label)}`;
       sub.textContent = fmtReset(l.resetsAt) || quotaText(l.resetDescription) || ''; // clock time in the phone's zone and language, then the time left
       sub.className = 'g-sub ' + (pace?.cls === 'over' ? 'hot' : '');

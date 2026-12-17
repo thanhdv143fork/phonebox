@@ -84,6 +84,12 @@ export function quotaText(s) {
   if ((m = /^Purchased \$(\d+(?:\.\d+)?)$/.exec(s))) return tpv('Purchased ${n}', { n: m[1] });
   return s;
 }
+/** Quota percentages count what is left unless Settings › AI quotas says used (display.quotaPercent). */
+export const quotaLeft = () => cfg.display?.quotaPercent !== 'used';
+/** The percentage a quota shows, from the used share the agent sends. Warning colours still follow the used share. */
+export const quotaShown = (used) => (quotaLeft() ? Math.max(0, 100 - used) : used);
+/** The pace tick on a ring that fills with what is left: time left, not time gone, so the two still compare. */
+export const quotaTick = (elapsed) => (elapsed == null || !quotaLeft() ? elapsed : 1 - elapsed);
 export let LOCALE = I18n ? I18n.getLocale() : 'en-GB';
 export const COLS = 12;
 export const ROWS = 6;
@@ -1130,7 +1136,7 @@ export function renderStatus(el, o = {}) {
   for (const p of quotaProviders()) {
     const l = p.limits?.[0];
     if (!l || !quotaWanted(providersFor(o), p.id)) continue;
-    const s = h('span', 'qm', h('span', 'sep', '·'), p.name + ' ', h('b', null, Math.round(l.percent) + '%'));
+    const s = h('span', 'qm', h('span', 'sep', '·'), p.name + ' ', h('b', null, Math.round(quotaShown(l.percent)) + '%'));
     if (l.percent >= 95) s.style.color = '#f87171'; else if (l.percent >= 80) s.style.color = '#fbbf24';
     kids.push(s);
   }
@@ -2015,7 +2021,8 @@ export function paceInfo(l) {
   if (elapsed < 0.04 || l.percent < 1) return { elapsed, cls: 'calm', text: t('pace.plentyLeft') };
   const rate = l.percent / (elapsed * win);          // % per ms
   const msTo100 = (100 - l.percent) / rate;
-  if (msTo100 < left) return { elapsed, cls: 'over', text: t('pace.fullIn', { dur: fmtDur(msTo100) }) };
+  // the same forecast in the words of the ring: a ring that counts what is left runs out, one that counts what is used fills
+  if (msTo100 < left) return { elapsed, cls: 'over', text: t(quotaLeft() ? 'pace.runsOutIn' : 'pace.fullIn', { dur: fmtDur(msTo100) }) };
   const diff = l.percent - elapsed * 100;
   if (diff > 10) return { elapsed, cls: 'fast', text: t('pace.ahead') };
   if (diff < -10) return { elapsed, cls: 'calm', text: t('pace.plentyLeft') };

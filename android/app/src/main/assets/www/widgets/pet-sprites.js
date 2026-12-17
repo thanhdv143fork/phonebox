@@ -6,7 +6,7 @@
 // the next, and "idle" (or its first animation) covers the rest. Free time picks among "idle" and any "idle-…".
 // The mood comes from pet-mood.js (and pet-activity.js for what the AI does). It draws only when the frame changes and
 // only while the widget is on screen: redrawing a still picture at 60 fps costs a weak tablet most of its processor.
-import { API, I18n, PANEL_HEADERS, curPage, eInk, haptic, idle, pages, playSound } from '../main.js';
+import { API, I18n, PANEL_HEADERS, curPage, eInk, haptic, idle, pages, playSound, quotaShown } from '../main.js';
 import { babbles, petMood, readSignals } from './pet-mood.js';
 import { babblePlan, playPlan, touchPlan } from './pet-voice.js';
 
@@ -133,7 +133,7 @@ export function spritePet(box, { o, page, opts, rawSignals }) {
   const quotaText = () => {
     const q = signals.quotaTop;
     if (!q) return tp(CAPTION['quota-high']);
-    return `${q.name}${q.label ? ' · ' + tp(q.label) : ''}: ${Math.round(q.percent)}%`;
+    return `${q.name}${q.label ? ' · ' + tp(q.label) : ''}: ${Math.round(quotaShown(q.percent))}%`;
   };
   const want = () => {
     const act = r.act?.act;

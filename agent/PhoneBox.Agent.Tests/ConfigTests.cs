@@ -1385,6 +1385,27 @@ public class ConfigConcurrencyTests
         finally { File.Delete(path); File.Delete(path + ".bak"); }
     }
 
+    [Theory]
+    [InlineData("{}", "left")]
+    [InlineData("""{"quotaPercent":"used"}""", "used")]
+    [InlineData("""{"quotaPercent":"left"}""", "left")]
+    [InlineData("""{"quotaPercent":"unknown"}""", "left")]
+    [InlineData("""{"quotaPercent":true}""", "left")]
+    [InlineData("""{"quotaPercent":null}""", "left")]
+    public void QuotaPercentSurvivesSaveAndReachesThePanel(string display, string expected)
+    {
+        var (store, path) = NewStore();
+        try
+        {
+            Assert.Null(store.Save("{\"display\":" + display + "}"));
+            var saved = new ConfigStore(path).Get();
+            Assert.Equal(expected, saved.Display.QuotaPercent);
+            var publicConfig = JsonSerializer.SerializeToElement(saved.ToPublic(), ConfigStore.WriteOpts);
+            Assert.Equal(expected, publicConfig.GetProperty("display").GetProperty("quotaPercent").GetString());
+        }
+        finally { File.Delete(path); File.Delete(path + ".bak"); }
+    }
+
     [Fact]
     public void DisplayLanguageDefaultsAndExposesToPublic()
     {

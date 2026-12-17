@@ -12,15 +12,15 @@ const QUOTAS = {
 };
 
 /** A panel with one AI quotas widget and the given shared list (`undefined` = no codexBar key at all). */
-async function panel(page, options, shared) {
+async function panel(page, options, shared, display = {}) {
   await page.goto('/panel/style.css');
-  await page.evaluate(({ options, shared }) => {
+  await page.evaluate(({ options, shared, display }) => {
     localStorage.clear();
-    const cfg = { night: { enabled: false }, rules: [], shortcuts: [], display: { idleReturnSec: 0 },
+    const cfg = { night: { enabled: false }, rules: [], shortcuts: [], display: { idleReturnSec: 0, ...display },
       pages: [{ id: 'p', title: 'P', widgets: [{ id: 'w', x: 0, y: 0, w: 12, h: 6, type: 'quotas', options: { rotate: false, pageSize: 0, ...options } }] }] };
     if (shared !== undefined) cfg.codexBar = { providers: shared, rotate: false, pageSize: 0, rotateInterval: 8 };
     localStorage.setItem('pb-demo-config', JSON.stringify(cfg));
-  }, { options, shared });
+  }, { options, shared, display });
   await page.goto('/panel/');
   await expect(page.locator('.w-quotas')).toHaveCount(1);
   await page.evaluate(async (q) => {
@@ -47,10 +47,16 @@ test('unticking Vibe in the shared list hides its card', async ({ page }) => {
   await expect(cards(page)).toHaveText(['Claude']);
 });
 
-test('the Vibe quota card shows the plan and percentage', async ({ page }) => {
+test('the Vibe quota card shows the plan and what is left', async ({ page }) => {
   await panel(page, { providers: ['vibe'] }, ['claude']);
   const plan = page.locator('.w-quotas .q-card:not(.q-overview-card) .q-plan');
   await expect(plan).toHaveText('Pro');
+  const pct = page.locator('.w-quotas .q-card:not(.q-overview-card) .q-pct');
+  await expect(pct).toHaveText('35%');
+});
+
+test('with quota percentages set to used, the card shows what is used', async ({ page }) => {
+  await panel(page, { providers: ['vibe'] }, ['claude'], { quotaPercent: 'used' });
   const pct = page.locator('.w-quotas .q-card:not(.q-overview-card) .q-pct');
   await expect(pct).toHaveText('66%');
 });
