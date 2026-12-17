@@ -17,7 +17,7 @@ class PairingClipboardTest {
 
     /** What the computer copies (PairingCodes.Link in the agent): the QR code's link. */
     private fun link(
-        host: String = "ersinkoc.github.io/phonebox/pair/",
+        host: String = "thanhdv143fork.github.io/phonebox/pair/",
         scheme: String = "https",
         version: String = "1",
         fp: String = fingerprint,
@@ -77,7 +77,7 @@ class PairingClipboardTest {
     fun otherTextIsNotALink() {
         for (text in listOf(
             "hello", "https://example.com/", "192.168.0.222", "A1b2C3d4E5f6G7h8", // a typed code cannot carry the fingerprint
-            "phonebox://pair", "https://ersinkoc.github.io/phonebox/pair/",
+            "phonebox://pair", "https://thanhdv143fork.github.io/phonebox/pair/",
         )) assertSame(text, PairingClipboard.Result.NotALink, PairingClipboard.accept(text))
     }
 
@@ -101,7 +101,7 @@ class PairingClipboardTest {
             link(version = "2"),
             link(scheme = "http"), // not the QR code's https link
             link(host = "evil.example.com/phonebox/pair/"), // a look-alike page
-            link(host = "ersinkoc.github.io/other/"),
+            link(host = "thanhdv143fork.github.io/other/"),
             link(scheme = "https").substringBefore('#'), // without its data
             link().replace('#', '?'), // the data is in the fragment only
         )

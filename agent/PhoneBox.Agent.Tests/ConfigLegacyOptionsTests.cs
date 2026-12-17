@@ -42,4 +42,16 @@ public sealed class ConfigLegacyOptionsTests : IDisposable
         Assert.Null(store.Save("""{"pages":[{"type":"deck","options":{"columns":3}}]}"""));
         Assert.Equal(3, store.Get().Pages.Single().Widgets!.Single(w => w.Type == "shortcuts").Int("columns"));
     }
+
+    [Theory]
+    [InlineData("ersinkoc/phonebox", "thanhdv143fork/phonebox")]
+    [InlineData(" ErsinKoc/PhoneBox ", "thanhdv143fork/phonebox")]
+    [InlineData("", "thanhdv143fork/phonebox")]
+    [InlineData("someone/phonebox", "someone/phonebox")]
+    public void UpstreamUpdateRepoMovesToTheFork(string repo, string expected)
+    {
+        var store = new ConfigStore(Path.Combine(_dir, "config.json"));
+        Assert.Null(store.Save("{\"updates\":{\"auto\":true,\"repo\":\"" + repo + "\"}}"));
+        Assert.Equal(expected, store.Get().Updates.Repo);
+    }
 }

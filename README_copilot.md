@@ -800,9 +800,9 @@ Perform security, concurrency, timeout and end-to-end testing.
 
 ## Official references
 
-- [PhoneBox – Existing Copilot CLI integration](https://github.com/ersinkoc/phonebox/blob/main/docs/COPILOT-CLI.md)
-- [Existing Python bridge](https://github.com/ersinkoc/phonebox/blob/main/docs/copilot-cli-bridge.py)
-- [Existing PhoneBox page definition](https://github.com/ersinkoc/phonebox/blob/main/docs/copilot-cli-page.json)
+- [PhoneBox – Existing Copilot CLI integration](https://github.com/thanhdv143fork/phonebox/blob/main/docs/COPILOT-CLI.md)
+- [Existing Python bridge](https://github.com/thanhdv143fork/phonebox/blob/main/docs/copilot-cli-bridge.py)
+- [Existing PhoneBox page definition](https://github.com/thanhdv143fork/phonebox/blob/main/docs/copilot-cli-page.json)
 - [GitHub Copilot CLI – Hooks reference](https://docs.github.com/en/copilot/reference/hooks-reference)
 - [GitHub Copilot CLI – Using hooks](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/use-hooks)
 

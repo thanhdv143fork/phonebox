@@ -35,14 +35,14 @@ Statistici PC, sesiuni de programare cu AI, muzică și comenzi tactile prin USB
 Windows, Linux și macOS. Fără root, fără cont PhoneBox și fără serviciu cloud.</p>
 
 <p align="center">
-  <a href="https://ersinkoc.github.io/phonebox/"><b>Încearcă demo-ul interactiv</b></a> ·
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><b>Descarcă</b></a> ·
+  <a href="https://thanhdv143fork.github.io/phonebox/"><b>Încearcă demo-ul interactiv</b></a> ·
+  <a href="https://github.com/thanhdv143fork/phonebox/releases/latest"><b>Descarcă</b></a> ·
   <a href="#pornire-rapidă"><b>Pornire rapidă</b></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/ersinkoc/phonebox/actions/workflows/build.yml"><img src="https://github.com/ersinkoc/phonebox/actions/workflows/build.yml/badge.svg" alt="Build status"></a>
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><img src="https://img.shields.io/github/v/release/ersinkoc/phonebox?label=release" alt="Latest release"></a>
+  <a href="https://github.com/thanhdv143fork/phonebox/actions/workflows/build.yml"><img src="https://github.com/thanhdv143fork/phonebox/actions/workflows/build.yml/badge.svg" alt="Build status"></a>
+  <a href="https://github.com/thanhdv143fork/phonebox/releases/latest"><img src="https://img.shields.io/github/v/release/thanhdv143fork/phonebox?label=release" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-.NET%2010-512bd4" alt="Windows, Linux, macOS; .NET 10">
   <img src="https://img.shields.io/badge/Android-5%2B-3ddc84" alt="Android 5+">
   <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
@@ -85,13 +85,13 @@ să instalezi mediul de rulare.
 **Windows 10/11 x64 sau Windows 11 ARM64** — lipește într-o fereastră PowerShell obișnuită:
 
 ```powershell
-irm https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.ps1 | iex
+irm https://raw.githubusercontent.com/thanhdv143fork/phonebox/main/setup.ps1 | iex
 ```
 
 **Linux sau macOS** — rulează cu propriul utilizator:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.sh | bash
+curl -fsSL https://raw.githubusercontent.com/thanhdv143fork/phonebox/main/setup.sh | bash
 ```
 
 Instalarea descarcă ultima versiune, îi verifică suma de control SHA-256, oferă dependențele lipsă și pornirea la autentificare,
@@ -109,7 +109,7 @@ Citește scripturile înainte să le rulezi: [Windows](../setup.ps1) · [Linux/m
 
 | USB                                                                                                                                                                                                                                | Doar Wi-Fi                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Activează **Opțiuni pentru dezvoltatori → Depanare prin USB** (Developer options → USB debugging), conectează un cablu de date și acceptă solicitarea de autorizare de pe telefon. Lasă instalarea să pună aplicația sau folosește **Install the phone app** din **Settings → General → Phone connection** (apare când telefonul nu are aplicația). | Instalează APK-ul din [ultima versiune](https://github.com/ersinkoc/phonebox/releases/latest). Wi-Fi este dezactivat implicit: deschide pagina de setări (pictograma din bara de sistem sau `http://127.0.0.1:8765`), activează **General → Wi-Fi & Tailscale → Let the phone connect without the USB cable**, apasă **Save**, apoi **Restart to apply** din partea de sus. Alege **Pair a phone over Wi-Fi**, scanează codul QR de asociere și confirmă codul de verificare identic. |
+| Activează **Opțiuni pentru dezvoltatori → Depanare prin USB** (Developer options → USB debugging), conectează un cablu de date și acceptă solicitarea de autorizare de pe telefon. Lasă instalarea să pună aplicația sau folosește **Install the phone app** din **Settings → General → Phone connection** (apare când telefonul nu are aplicația). | Instalează APK-ul din [ultima versiune](https://github.com/thanhdv143fork/phonebox/releases/latest). Wi-Fi este dezactivat implicit: deschide pagina de setări (pictograma din bara de sistem sau `http://127.0.0.1:8765`), activează **General → Wi-Fi & Tailscale → Let the phone connect without the USB cable**, apasă **Save**, apoi **Restart to apply** din partea de sus. Alege **Pair a phone over Wi-Fi**, scanează codul QR de asociere și confirmă codul de verificare identic. |
 | Trezește telefonul și deschide panoul la conectare; permite actualizarea aplicației prin adb.                                                                                                                                     | Nu necesită adb sau opțiuni pentru dezvoltatori; actualizările aplicației se instalează manual, dacă nu configurezi ulterior USB.                                                                                                                                                                                                                                                                                                                                                         |
 
 Aplicația pentru telefon nu se află în niciun magazin de aplicații; este disponibilă doar în versiunile publicate din acest depozit. Rulează pe
@@ -128,12 +128,12 @@ Glisează, atinge punctele de pagină sau folosește tastele de volum ale telefo
 <details>
 <summary><b>Alte metode de instalare</b></summary>
 
-- **Descărcare manuală:** dezarhivează agentul pentru sistemul tău de pe [pagina versiunilor](https://github.com/ersinkoc/phonebox/releases/latest)
+- **Descărcare manuală:** dezarhivează agentul pentru sistemul tău de pe [pagina versiunilor](https://github.com/thanhdv143fork/phonebox/releases/latest)
   și rulează-l. Instalează APK-ul pe telefon. Sumele de control și proveniența build-ului însoțesc fișierele versiunii.
 - **Scoop (Windows):**
 
   ```powershell
-  scoop bucket add phonebox https://github.com/ersinkoc/phonebox
+  scoop bucket add phonebox https://github.com/thanhdv143fork/phonebox
   scoop install main/adb phonebox/phonebox
   ```
 
