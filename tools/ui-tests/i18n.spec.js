@@ -342,7 +342,7 @@ test('translations preserve literal dollar tokens in session names', async ({ pa
   expect(result).toEqual(['Build finished', 'Budget $& finished', '$$ finished', '$` finished', "$' finished", ' finished', '0 finished', ' finished']);
 });
 
-test('both settings language selectors stay in sync and Revert restores the saved language', async ({ page }) => {
+test('the header language selector edits the saved language and Revert restores it', async ({ page }) => {
   await page.goto('/panel/');
   await page.evaluate(async () => {
     localStorage.clear();
@@ -354,13 +354,14 @@ test('both settings language selectors stay in sync and Revert restores the save
   });
   await page.goto('/settings/#general');
   await expect(page.locator('#langSel')).toHaveValue('en');
-  await page.locator('#displayLangSel').selectOption('tr');
+  // one selector: the Display card no longer repeats it
+  await expect(page.locator('select[data-bind="display.language"]')).toHaveCount(0);
+  await page.locator('#langSel').selectOption('tr');
   await expect(page.locator('#langSel')).toHaveValue('tr');
   await expect(page.locator('#save')).toBeEnabled();
   await expect(page.locator('[data-bind="display.theme"]')).toBeVisible();
   await page.locator('#revert').click();
   await expect(page.locator('#langSel')).toHaveValue('en');
-  await expect(page.locator('#displayLangSel')).toHaveValue('en');
   await expect(page.locator('#save')).toBeDisabled();
 });
 
@@ -394,7 +395,7 @@ test('the saved Japanese preference reaches the settings and the phone panel', a
   await page.locator('#save').click();
   await expect(page.locator('#save')).toBeDisabled();
   await page.reload();
-  await expect(page.locator('#displayLangSel')).toHaveValue('ja');
+  await expect(page.locator('#langSel')).toHaveValue('ja');
   await page.goto('/panel/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
   await expect(page.locator('#dots .page-all')).toHaveAttribute('title', /[^\x00-\x7f]/);

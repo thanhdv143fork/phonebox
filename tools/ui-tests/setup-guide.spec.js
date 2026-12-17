@@ -176,9 +176,10 @@ test('Skip lasts for the tab, Don\'t show again for the browser, and the index r
   expect(await page.evaluate(() => localStorage.getItem('pb-guide-done'))).toBe('1');
 });
 
-test('the index row is a plain row of Layout and leaves the Pages row alone', async ({ page }) => {
+test('the index row is a plain row of Phone and leaves the Pages row alone', async ({ page }) => {
   await open(page);
-  await expect(page.locator('#idx-links-layout #idxGuide')).toHaveCount(1);
+  // the guide connects a phone, so it sits with the phone's own settings
+  await expect(page.locator('#idx-links-phone #idxGuide')).toHaveCount(1);
   await expect(page.locator('#nav a[href="#pages"]')).toHaveCount(1);
   await expect(page.locator('#nav a[aria-current]')).toHaveCount(1);
   await page.locator('#idxFilter').fill('setup');

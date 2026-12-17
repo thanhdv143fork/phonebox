@@ -106,7 +106,7 @@ test('a partial settings load and repeated Revert leave the form clean', async (
     pages: [],
   })));
   await page.goto('/settings/#general');
-  await expect(page.locator('#displayLangSel')).toHaveValue('en');
+  await expect(page.locator('#langSel')).toHaveValue('en');
   const save = page.locator('#save');
   const initialClean = await save.isDisabled();
   const theme = page.locator('[data-bind="display.theme"]');
@@ -118,10 +118,10 @@ test('a partial settings load and repeated Revert leave the form clean', async (
   expect({ initialClean, revertedClean },
     `CONTROL: theme changed and reverted. EXPECTED: clean on load and revert | ACTUAL: load=${initialClean}, revert=${revertedClean}`)
     .toEqual({ initialClean: true, revertedClean: true });
-  await page.locator('#displayLangSel').selectOption('tr');
+  await page.locator('#langSel').selectOption('tr');
   await expect(save).toBeEnabled();
   await page.locator('#revert').click();
-  await expect(page.locator('#displayLangSel')).toHaveValue('en');
+  await expect(page.locator('#langSel')).toHaveValue('en');
   await expect(save).toBeDisabled();
 });
 

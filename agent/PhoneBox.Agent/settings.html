@@ -64,6 +64,7 @@ h2 { font-size: 20px; margin: 0 0 4px; }
 .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; min-width: 0; }
 .field label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
 /* a widget's options in groups: an option with a "section" starts a new one under a small heading */
+.card h3 + .opt-section { margin-top: 0; padding-top: 0; border-top: 0; }
 .opt-section { margin: 18px 0 10px; padding-top: 12px; border-top: 1px solid var(--line, #e5e7eb); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
 .field .hint { font-size: 12px; color: var(--muted); }
 .field .hint.macro-help { white-space: pre-line; font-family: ui-monospace, Consolas, monospace; line-height: 1.5; padding: 8px 10px; background: rgba(255, 255, 255, .04); border-radius: 8px; }
@@ -556,6 +557,14 @@ nav a { border: 1px solid transparent; padding: 10px 12px; }
 
 .pill { transition: background-color .2s ease, border-color .2s ease; }
 .pill.on i { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent); }
+/* the phone status opens the Phone area: connecting a phone starts from the thing that says it is not connected */
+a.pill { color: inherit; text-decoration: none; }
+a.pill:hover { border-color: var(--accent); }
+/* the header's two selects both read "Follow system": a visible word says which is which */
+/* the word sits above its select, so the header is no wider than it was without it */
+/* and no taller than the Save button beside it, so the editor below keeps its first screen */
+.hdr-sel { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; font-size: 10px; line-height: 1; color: var(--muted); }
+.hdr-sel select { padding: 2px 6px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); font-size: 12px; max-width: 160px; }
 .pill.on { border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
 .lead { font-size: 13px; line-height: 1.55; max-width: 78ch; }
 .palette, .modal-box { overscroll-behavior: contain; }
@@ -639,6 +648,32 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
 #idxEmpty[hidden] { display: none; }
 /* a card this system does not have takes its row with it, so the list offers only what opens here */
 #nav a.idx-off { display: none; }
+/* a row found by one of its fields names that field under it */
+.idx-group a { flex-wrap: wrap; }
+.idx-group a .hit { flex-basis: 100%; font-size: 11px; font-weight: 400; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.idx-group a .hit[hidden] { display: none; }
+/* the header's controls are found by the filter, and are not rows of the list otherwise */
+#nav:not(.filtering) a.idx-search-only { display: none; }
+/* an area's switched-off cards fold right under it */
+.idx-group.idx-unused { margin-top: -10px; padding-inline-start: 10px; }
+.idx-unused .idx-sub { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 600; min-height: 26px; }
+/* and opening it outlines that field for a moment */
+.idx-flash { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; animation: idx-flash 1.8s ease-out both; }
+@keyframes idx-flash { 0%, 60% { outline-color: var(--accent); } 100% { outline-color: transparent; } }
+#navToggle { display: none; }
+/* phones only: a tablet keeps the stacked list it had */
+@media (max-width: 600px) {
+  #navToggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin-bottom: 8px;
+    padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text);
+    font: inherit; font-size: 14px; font-weight: 600; text-align: start; cursor: pointer; }
+  #navToggle::after { content: ''; width: 7px; height: 7px; flex: none; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(45deg); }
+  #navToggle[aria-expanded="true"]::after { transform: rotate(-135deg); }
+  /* the list shows when the button is open (typing a filter opens it), and folds again once a setting is picked */
+  #nav:not(.open) #idxList { display: none; }
+  /* the list scrolls under the filter and the button, which stay where the thumb is */
+  #nav#nav { max-height: none; overflow: visible; }
+  #idxList { max-height: 55vh; overflow-y: auto; overscroll-behavior: contain; }
+}
 #crumb { color: var(--muted); font-size: 12.5px; margin: 0 0 6px; }
 #crumb[hidden] { display: none; }
 #crumb b { color: var(--text); font-weight: 600; }
@@ -646,15 +681,18 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
 .card h3 { font-size: 16px; margin-bottom: 14px; }
 
 /* long intro text: two lines, one click opens it */
-.lead.clamp:not(.open) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.lead.long { cursor: pointer; position: relative; padding-inline-end: 28px; border-radius: 6px; }
-.lead.long::after { content: ""; position: absolute; right: 4px; top: 5px; width: 16px; height: 16px; background: var(--muted);
+.lead.clamp:not(.open), .hint.fold.clamp:not(.open) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lead.long, .hint.fold.long { cursor: pointer; position: relative; padding-inline-end: 28px; border-radius: 6px; }
+.lead.long::after, .hint.fold.long::after { content: ""; position: absolute; right: 4px; top: 5px; width: 16px; height: 16px; background: var(--muted);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
   transition: transform .2s var(--ease); }
-[dir="rtl"] .lead.long::after { right: auto; left: 4px; }
-.lead.long.open::after { transform: rotate(180deg); }
-.lead.long:hover { color: var(--text); }
+[dir="rtl"] .lead.long::after, [dir="rtl"] .hint.fold.long::after { right: auto; left: 4px; }
+.lead.long.open::after, .hint.fold.long.open::after { transform: rotate(180deg); }
+.lead.long:hover, .hint.fold.long:hover { color: var(--text); }
+/* AI sessions: one card, one block per tool; what each tool reads is two lines that open with a click */
+.hint.fold { display: block; margin: 4px 0 0; }
+.tool + .tool { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
 
 /* page head: one compact row (icon, name, Shown, home page, Page settings); the rest is in the panel the last button opens.
    The home page button stays outlined, the housekeeping buttons in the panel go quiet until hovered */
@@ -704,15 +742,17 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
 <header id="hdr">
   <img src="/favicon.ico" alt="" width="28" height="28">
   <h1>PhoneBox</h1><span class="ver" id="ver"></span>
-  <span class="pill" id="phone"><i></i><span data-i18n="s.phoneStatus">Phone…</span></span>
+  <a class="pill" id="phone" href="#s/phone/conn"><i></i><span data-i18n="s.phoneStatus">Phone…</span></a>
   <button class="btn sm upd-top" id="updTop" hidden></button>
   <div class="spacer"></div>
-  <select id="themeSel" data-i18n-title="s.display.theme" data-i18n-aria="s.display.theme" title="Theme" aria-label="Theme" style="padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);font-size:12.5px;max-width:160px">
+  <label class="hdr-sel" data-i18n-title="s.hdr.themeHint" title="Only changes how this settings page looks, not the phone's panel."><span data-i18n="s.display.theme">Theme</span>
+  <select id="themeSel" data-i18n-aria="s.display.theme" aria-label="Theme">
     <option value="auto" data-i18n="lang.auto">Follow system</option>
     <option value="light" data-i18n="s.colorScheme.light">Light</option>
     <option value="dark" data-i18n="s.colorScheme.dark">Dark</option>
-  </select>
-  <select id="langSel" data-i18n-title="lang.label" title="Language" aria-label="Language" style="padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);font-size:12.5px;max-width:160px"></select>
+  </select></label>
+  <label class="hdr-sel"><span data-i18n="lang.label">Language</span>
+  <select id="langSel" data-i18n-title="lang.label" title="Language" aria-label="Language"></select></label>
   <span class="dirty" role="status" data-i18n-title="s.unsavedChanges" title="Unsaved changes"><i class="dirty-dot"></i><span data-i18n="s.unsavedChanges">Unsaved changes</span></span>
   <button class="btn primary" id="restartBtn" hidden title="Wi-Fi settings change after a restart" data-i18n="s.restartApply" data-i18n-title="s.restartApplyTitle">Restart to apply</button>
   <span class="split" id="openPhoneSplit">
@@ -730,6 +770,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
       <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input type="search" id="idxFilter" data-i18n-placeholder="s.idx.filter" data-i18n-title="s.idx.filter" placeholder="Filter settings" title="Filter settings">
     </div>
+    <button type="button" id="navToggle" aria-expanded="false" aria-controls="idxList"></button>
     <div id="idxList"></div>
     <p id="idxEmpty" hidden><span data-i18n="s.idx.empty">No setting matches</span><button class="btn sm" id="idxClear" data-i18n="s.idx.clear">Clear</button></p>
   </nav>
@@ -1171,9 +1212,8 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
 
       <div class="card" data-area="device">
         <h3 data-i18n="s.display.title">Display</h3>
+        <h4 class="opt-section" data-i18n="s.display.sec.look">Colours &amp; wallpaper</h4>
         <div class="row" style="gap:16px;margin-bottom:12px;align-items:flex-end;flex-wrap:wrap">
-          <div class="field" style="margin:0"><label data-i18n="lang.label">Language</label>
-            <select data-bind="display.language" id="displayLangSel"></select></div>
           <div class="field" style="margin:0"><label data-i18n="s.display.theme">Theme</label>
             <select data-bind="display.theme"><option value="default" data-i18n="s.display.theme.default">Default</option><option value="system" data-i18n="lang.auto">Follow system</option><option value="amoled" data-i18n="s.display.theme.amoled">AMOLED black</option><option value="midnight" data-i18n="s.display.theme.midnight">Midnight blue</option><option value="warm" data-i18n="s.display.theme.warm">Warm</option><option value="graphite" data-i18n="s.display.theme.graphite">Graphite</option><option value="white" data-i18n="s.display.theme.white">White</option><option value="instrument" data-i18n="s.display.theme.instrument">Instrument</option><option value="terminal" data-i18n="s.display.theme.terminal">Terminal</option><option value="neumorphism" data-i18n="s.display.theme.neumorphism">Neumorphism</option><option value="depth" data-i18n="s.display.theme.depth">Depth</option></select></div>
           <div class="field" style="margin:0"><label data-i18n="s.display.accent">Accent colour</label><input type="color" data-bind="display.accent" style="width:56px;height:36px;padding:2px"></div>
@@ -1197,6 +1237,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
             <div class="field" style="margin:0;width:110px"><label data-i18n="s.display.wallpaperBlur">Blur (px)</label><input type="number" min="0" max="20" data-bind="display.wallpaper.blur" data-type="int"></div>
           </div>
           <span class="hint" data-i18n="s.display.wallpaperHint">A JPEG, PNG or WEBP picture (up to 4 MB) behind every page. It is saved at once; Darken and Blur are saved with the other settings.</span></div>
+        <h4 class="opt-section" data-i18n="s.display.sec.screen">Screen &amp; power</h4>
         <div class="field" style="max-width:420px"><label data-i18n="s.display.orientation">Orientation</label>
           <select data-bind="display.orientation"><option value="landscape" data-i18n="s.display.orientation.landscape">Landscape</option><option value="portrait" data-i18n="s.display.orientation.portrait">Portrait</option><option value="auto" data-i18n="s.display.orientation.auto">Follow the phone</option></select>
           <span class="hint" data-i18n="s.display.orientationHint">You design pages in landscape; in portrait the panel arranges the widgets by itself, top to bottom. Tablets use the same pages, just bigger.</span></div>
@@ -1204,8 +1245,6 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
         <span class="hint" style="display:block;margin:-4px 0 10px" data-i18n="s.display.tabletRowsHint">A landscape tablet keeps the 12 columns and gets more rows (about 8 to 10, from its screen), so a page holds more widgets; upright, it packs 12 across. Widgets below the top 6 rows show only on a tablet: a phone leaves them out without a sign. Update the PhoneBox app on the tablet first, as an older app squeezes those widgets onto extra rows.</span>
         <label class="check"><input type="checkbox" data-bind="display.phoneCardEdit" id="phoneCardEditOpt"> <span data-i18n="s.display.phoneCardEdit">Resize cards on the phone</span></label>
         <span class="hint" style="display:block;margin:-4px 0 10px" data-i18n="s.display.phoneCardEditHint">Hold a card on the landscape panel, then drag its corner to resize it. The new size is saved on this computer, so every phone shows it. Off by default, so a stray touch on a wall panel cannot change cards. Update the PhoneBox app on the phone first.</span>
-        <div class="field" style="max-width:420px"><label for="weekStart" data-i18n="s.display.weekStart">First day of the week</label>
-          <select id="weekStart" data-bind="display.weekStart"><option value="monday" data-i18n="s.display.weekStart.monday">Monday</option><option value="sunday" data-i18n="s.display.weekStart.sunday">Sunday</option><option value="auto" data-i18n="s.display.weekStart.auto">Follow the display language</option></select></div>
           <div class="field" style="max-width:460px">
             <label data-i18n="s.display.standby">Power standby</label>
             <select data-bind="display.standby">
@@ -1220,9 +1259,13 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
             <input type="number" data-bind="display.standbyGraceSec" data-type="int" min="3" max="600" step="1">
             <span class="hint" data-i18n="s.display.standbyGraceHint">Absorbs a reboot or a network hiccup.</span>
           </div>
+        <h4 class="opt-section" data-i18n="s.display.sec.time">Date &amp; time</h4>
+        <div class="field" style="max-width:420px"><label for="weekStart" data-i18n="s.display.weekStart">First day of the week</label>
+          <select id="weekStart" data-bind="display.weekStart"><option value="monday" data-i18n="s.display.weekStart.monday">Monday</option><option value="sunday" data-i18n="s.display.weekStart.sunday">Sunday</option><option value="auto" data-i18n="s.display.weekStart.auto">Follow the display language</option></select></div>
           <div class="field" style="max-width:420px"><label data-i18n="s.display.timeFormat">Time format</label>
           <select data-bind="display.hour12" data-type="hour12"><option value="false" data-i18n="s.display.h24">24-hour (14:05)</option><option value="true" data-i18n="s.display.h12">12-hour (2:05 PM)</option><option value="auto" data-i18n="s.display.orientation.auto">Follow the phone</option></select></div>
         <label class="check"><input type="checkbox" data-bind="display.showSeconds"> <span data-i18n="s.display.showSeconds">Show seconds on the clock</span></label>
+        <h4 class="opt-section" data-i18n="s.display.sec.alerts">Sounds &amp; vibration</h4>
         <label class="check"><input type="checkbox" data-bind="display.vibrate"> <span data-i18n="s.display.vibrate">Vibrate when a session finishes or needs input</span></label>
         <div class="field" style="max-width:420px">
           <label for="finishVibrationPattern" data-i18n="s.display.finishVibrationPattern">Completion vibration pattern</label>
@@ -1267,12 +1310,8 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
           <button type="button" class="btn sm" id="notifyToneClear" hidden aria-describedby="notifySoundLbl" onclick="clearTone('notify')" data-i18n="s.display.tone.clear">Clear</button>
           <input type="file" id="notifyToneFile" hidden accept=".mp3,.wav,.ogg,audio/mpeg,audio/wav,audio/ogg" onchange="uploadTone('notify', this)"></div>
         <div class="field" style="max-width:420px"><label data-i18n="s.display.finishSoundVolume">Sound volume (% of the phone's media volume)</label><input type="number" min="10" max="100" data-bind="display.finishSoundVolume" data-type="int"></div>
+        <h4 class="opt-section" data-i18n="s.display.pageBar">Page navigation</h4>
         <label class="check"><input type="checkbox" data-bind="display.volumeKeys"> <span data-i18n="s.display.volumeKeys">The phone's volume keys switch pages</span></label>
-        <label class="check"><input type="checkbox" data-bind="display.autoBrightness"> <span data-i18n="s.display.autoBrightness">Brightness follows the room (light sensor)</span></label>
-        <label class="check"><input type="checkbox" data-bind="display.nightWhenDark"> <span data-i18n="s.display.nightWhenDark">Show the night screen whenever the room is dark</span></label>
-        <label class="check"><input type="checkbox" data-bind="display.nightWhenUnreachable"> <span data-i18n="s.display.nightWhenUnreachable">Show the night screen when the computer is unreachable</span></label>
-        <div class="field" style="max-width:420px"><label data-i18n="s.display.unreachableNightDelay">Minutes before the night screen comes on</label><input type="number" min="1" max="30" data-bind="display.unreachableNightDelayMin" data-type="int"></div>
-        <label class="check"><input type="checkbox" data-bind="display.proximityWake"> <span data-i18n="s.display.proximityWake">A hand near the phone wakes the night screen</span></label>
         <label class="check"><input type="checkbox" id="controlsTopOpt" data-bind="display.controlsTop"> <span data-i18n="s.display.controlsTop">Page dots and the Allow / Deny buttons at the top of the screen</span></label>
         <div class="field" style="max-width:420px"><label for="controlsSide" data-i18n="s.display.controlsSide">Page dots and the Allow / Deny buttons on a side of the screen</label>
           <select id="controlsSide" aria-describedby="controlsSideHint" data-bind="display.controlsSide"><option value="none" data-i18n="s.display.controlsSide.none">No</option><option value="left" data-i18n="s.display.pageBarSide.left">Left</option><option value="right" data-i18n="s.display.pageBarSide.right">Right</option></select>
@@ -1285,6 +1324,12 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
         </div>
         <span class="hint" data-i18n="s.display.pageBarHint">The page bar shows each page's icon and name; tap one to go there. Always shown, it takes a strip of the screen and the pages get a little smaller.</span>
         <label class="check"><input type="checkbox" data-bind="display.ringPages"> <span data-i18n="s.display.ringPages">Pages in a ring: past the last page, the first one comes in as you swipe</span></label>
+        <h4 class="opt-section" data-i18n="s.display.sec.night">Brightness &amp; night screen</h4>
+        <label class="check"><input type="checkbox" data-bind="display.autoBrightness"> <span data-i18n="s.display.autoBrightness">Brightness follows the room (light sensor)</span></label>
+        <label class="check"><input type="checkbox" data-bind="display.nightWhenDark"> <span data-i18n="s.display.nightWhenDark">Show the night screen whenever the room is dark</span></label>
+        <label class="check"><input type="checkbox" data-bind="display.nightWhenUnreachable"> <span data-i18n="s.display.nightWhenUnreachable">Show the night screen when the computer is unreachable</span></label>
+        <div class="field" style="max-width:420px"><label data-i18n="s.display.unreachableNightDelay">Minutes before the night screen comes on</label><input type="number" min="1" max="30" data-bind="display.unreachableNightDelayMin" data-type="int"></div>
+        <label class="check"><input type="checkbox" data-bind="display.proximityWake"> <span data-i18n="s.display.proximityWake">A hand near the phone wakes the night screen</span></label>
       </div>
 
       <div class="card" data-status="display.pixelShift" data-area="device">
@@ -1372,78 +1417,63 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
         <div class="row"><label class="switch"><input type="checkbox" data-bind="batteries.logitech" aria-labelledby="logitechBatteriesLabel"><span></span></label> <span id="logitechBatteriesLabel" data-i18n="s.devBatteries.logitech">Read Logitech device batteries</span></div>
       </div>
 
-      <div class="card" data-status="cursor.sessions" data-area="ai">
-        <h3 data-i18n="s.cursor.title">Cursor sessions</h3>
-        <p class="hint" style="margin:0 0 12px" data-i18n="s.cursor.hint">Show recent Cursor agent chats on the AI sessions widget (off by default). Only the last message's role is kept; chat text is never shown, stored or sent. Project names use the folder basename from Cursor's workspaceStorage.</p>
-        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="cursor.sessions"><span></span></label> <span data-i18n="s.cursor.sessions">Show Cursor sessions</span></div>
-        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="cursor.watchWsl" aria-labelledby="cursorWatchWslLabel"><span></span></label> <span id="cursorWatchWslLabel" data-i18n="s.cursor.watchWsl">Also watch Cursor in WSL (projects opened with Remote - WSL; a stopped distro is never started for this)</span></div>
-      </div>
-
-      <div class="card" data-status="pi.sessions" data-area="ai">
-        <h3 data-i18n="s.pi.title">Pi sessions</h3>
-        <p class="hint" style="margin:0 0 12px" data-i18n="s.pi.hint">Show recent Pi agent sessions on the AI sessions widget (off by default). Only session metadata and token counters are kept; prompts, replies and tool arguments are never shown, stored or sent.</p>
-        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="pi.sessions" aria-labelledby="piSessionsLabel"><span></span></label> <span id="piSessionsLabel" data-i18n="s.pi.sessions">Show Pi sessions</span></div>
-        <label class="check"><input type="checkbox" data-bind="pi.shareSessionTitles"> <span data-i18n="s.pi.shareSessionTitles">Show Pi session titles on the phone (Pi writes a title for each session)</span></label>
-      </div>
-      <div class="card" data-status="gentleShell.sessions" data-area="ai">
-        <h3 data-i18n="s.gentleShell.title">Gentle Shell sessions</h3>
-        <p class="hint" style="margin:0 0 12px" data-i18n="s.gentleShell.hint">Show recent Gentle Shell sessions on the AI sessions widget (off by default). Gentle Shell keeps its own agent folder (~/.gentle-shell/agent), so its sessions are listed as their own entry next to Pi's. Only session metadata and token counters are kept; prompts, replies and tool arguments are never shown, stored or sent. (One entry when Pi is pointed at that same folder.)</p>
-        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="gentleShell.sessions" aria-labelledby="gentleShellSessionsLabel"><span></span></label> <span id="gentleShellSessionsLabel" data-i18n="s.gentleShell.sessions">Show Gentle Shell sessions</span></div>
-        <label class="check"><input type="checkbox" data-bind="gentleShell.shareSessionTitles"> <span data-i18n="s.gentleShell.shareSessionTitles">Show Gentle Shell session titles on the phone (Gentle Shell writes a title for each session)</span></label>
-      </div>
-
-      <div class="card" data-status="antigravity.sessions" data-area="ai">
-        <h3 data-i18n="s.antigravity.title">Antigravity sessions</h3>
-        <p class="hint" style="margin:0 0 12px" data-i18n="s.antigravity.hint">Show recent Antigravity chats on the AI sessions widget (off by default). Only step metadata and token counters are kept; prompts, replies and tool arguments are never shown, stored or sent.</p>
-        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="antigravity.sessions" aria-labelledby="antigravitySessionsLabel"><span></span></label> <span id="antigravitySessionsLabel" data-i18n="s.antigravity.sessions">Show Antigravity sessions</span></div>
-        <label class="check"><input type="checkbox" data-bind="antigravity.shareSessionTitles"> <span data-i18n="s.antigravity.shareSessionTitles">Show Antigravity chat titles on the phone (Antigravity draws them from the conversation)</span></label>
-      </div>
-
-      <div class="card" data-status="vibe.sessions" data-area="ai">
-        <h3 data-i18n="s.vibe.title">Vibe sessions</h3>
-        <p class="hint" style="margin:0 0 12px" data-i18n="s.vibe.hint">Show recent Mistral Vibe sessions on the AI sessions widget (off by default). Vibe keeps its sessions under ~/.vibe/logs/session (or $VIBE_HOME/logs/session). Only session metadata and token counters are kept; prompts, replies and tool arguments are never shown, stored or sent.</p>
-        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="vibe.sessions" aria-labelledby="vibeSessionsLabel"><span></span></label> <span id="vibeSessionsLabel" data-i18n="s.vibe.sessions">Show Vibe sessions</span></div>
-        <label class="check"><input type="checkbox" data-bind="vibe.shareSessionTitles"> <span data-i18n="s.vibe.shareSessionTitles">Show Vibe session titles on the phone (Vibe writes a title for each session)</span></label>
-      </div>
-
-      <div class="card" data-area="ai" data-keywords="zcode MiniMax Code">
+      <div class="card" id="aiSessionsCard" data-area="ai" data-status="cursor.sessions,pi.sessions,gentleShell.sessions,antigravity.sessions,vibe.sessions,zcode.sessions,minimaxCode.sessions,commandCode.sessions,hermes.sessions,hermes.office,cline.sessions,kiro.sessions" data-keywords="Cursor Pi Gentle Shell Antigravity Vibe Mistral zcode MiniMax Code Command Code Hermes Office kanban Cline Kiro">
         <h3 data-i18n="w.sessions">AI sessions</h3>
-        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="zcode.sessions" aria-labelledby="zcodeSessionsLabel"><span></span></label> <span id="zcodeSessionsLabel" data-i18n="s.zcode.sessions">Show zcode sessions</span></div>
-        <label class="check"><input type="checkbox" data-bind="zcode.shareSessionTitles"> <span data-i18n="s.zcode.shareSessionTitles">Show zcode session titles on the phone (zcode writes a title for each session)</span></label>
-        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="minimaxCode.sessions" aria-labelledby="minimaxCodeSessionsLabel"><span></span></label> <span id="minimaxCodeSessionsLabel" data-i18n="s.minimaxCode.sessions">Show MiniMax Code sessions</span></div>
-        <label class="check"><input type="checkbox" data-bind="minimaxCode.shareSessionTitles"> <span data-i18n="s.minimaxCode.shareSessionTitles">Show MiniMax Code session titles on the phone (MiniMax Code writes a title for each session)</span></label>
-      </div>
-
-      <div class="card" data-status="commandCode.sessions" data-area="ai">
-        <h3 data-i18n="s.commandCode.title">Command Code sessions</h3>
-        <p class="hint" style="margin:0 0 12px" data-i18n="s.commandCode.hint">Show recent Command Code sessions on the AI sessions widget (off by default). Command Code keeps its session files under ~/.commandcode/projects. Only the session's id, working directory, status and times are kept; prompts, replies and tool arguments are never shown, stored or sent.</p>
-        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="commandCode.sessions" aria-labelledby="commandCodeSessionsLabel"><span></span></label> <span id="commandCodeSessionsLabel" data-i18n="s.commandCode.sessions">Show Command Code sessions</span></div>
-        <label class="check"><input type="checkbox" data-bind="commandCode.shareSessionTitles"> <span data-i18n="s.commandCode.shareSessionTitles">Show Command Code session titles on the phone (Command Code writes a title for each session)</span></label>
-      </div>
-
-      <div class="card" data-status="hermes.sessions" data-area="ai">
-        <h3 data-i18n="s.hermes.title">Hermes</h3>
-        <p class="hint" style="margin:0 0 12px" data-i18n="s.hermes.hint">Show Hermes Agent on the phone (off by default). The agent reads Hermes' local SQLite stores read-only while a switch here is on: session metadata and token counters for the AI sessions widget, and per-profile state plus the kanban board for the Office widget. Stores: $HERMES_HOME/state.db (%LOCALAPPDATA%\hermes on Windows when it exists, ~/.hermes otherwise, plus one store per named profile). Messages, prompts, replies, tool arguments and task bodies are never read, stored or sent.</p>
-        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="hermes.sessions" aria-labelledby="hermesSessionsLabel"><span></span></label> <span id="hermesSessionsLabel" data-i18n="s.hermes.sessions">Show Hermes sessions</span></div>
-        <label class="check" style="margin-bottom:14px"><input type="checkbox" data-bind="hermes.shareSessionTitles"> <span data-i18n="s.hermes.shareSessionTitles">Show Hermes session titles on the phone (Hermes writes a title for each session)</span></label>
-        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="hermes.office" aria-labelledby="hermesOfficeLabel"><span></span></label> <span id="hermesOfficeLabel" data-i18n="s.hermes.office">Show the Hermes Office (agents and kanban)</span></div>
-        <label class="check"><input type="checkbox" data-bind="hermes.shareTaskTitles"> <span data-i18n="s.hermes.shareTaskTitles">Show kanban task titles on the phone (off by default; counts are shown either way)</span></label>
-        <div class="field" style="margin-top:8px"><label for="hermesTaskLimit" data-i18n="s.hermes.taskLimit">Kanban tasks per board (1-200)</label><input id="hermesTaskLimit" type="number" min="1" max="200" data-bind="hermes.taskLimit" data-type="int"></div>
-      </div>
-
-      <div class="card" data-status="cline.sessions" data-area="ai">
-        <h3 data-i18n="s.cline.title">Cline sessions</h3>
-        <p class="hint" style="margin:0 0 12px" data-i18n="s.cline.hint">Show recent Cline sessions on the AI sessions widget (off by default). Cline keeps its session records under ~/.cline/data/sessions (or CLINE_SESSION_DATA_DIR). Only the session's id, working directory, status, model, times and token counters are kept; prompts, replies and tool arguments are never shown, stored or sent.</p>
-        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="cline.sessions" aria-labelledby="clineSessionsLabel"><span></span></label> <span id="clineSessionsLabel" data-i18n="s.cline.sessions">Show Cline sessions</span></div>
-        <label class="check"><input type="checkbox" data-bind="cline.shareSessionTitles"> <span data-i18n="s.cline.shareSessionTitles">Show Cline session titles on the phone (Cline writes a title for each session)</span></label>
-      </div>
-
-      <div class="card" data-status="kiro.sessions" data-area="ai">
-        <h3 data-i18n="s.kiro.title">Kiro sessions</h3>
-        <p class="hint" style="margin:0 0 12px" data-i18n="s.kiro.hint">Show recent Kiro sessions (IDE and CLI) on the AI sessions widget (off by default). Kiro keeps them under ~/.kiro/sessions, and a running Kiro holds a lease on each one it has open (~/.kiro/session-leases). The row shows the workspace folder, the status (working, waiting for an approval, idle), the model, the credits the session used and how full its context is; prompts, replies and tool arguments stay off the row. Kiro's plan usage (credits used of the month's limit) is the "Kiro" provider of the AI quotas widgets, read from the IDE's own log.</p>
-        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="kiro.sessions" aria-labelledby="kiroSessionsLabel"><span></span></label> <span id="kiroSessionsLabel" data-i18n="s.kiro.sessions">Show Kiro sessions</span></div>
-        <label class="check"><input type="checkbox" data-bind="kiro.shareSessionTitles"> <span data-i18n="s.kiro.shareSessionTitles">Show Kiro session titles on the phone (Kiro writes a title for each chat)</span></label>
-        <label class="check"><input type="checkbox" data-bind="kiro.shareConversation"> <span data-i18n="s.kiro.shareConversation">Show the conversation on the phone (your recent prompts, Kiro's replies and the names of its last steps, read from the session's messages.jsonl when you open a session)</span></label>
+        <div class="tool" data-alias="cursor" data-keywords="cursor">
+          <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="cursor.sessions"><span></span></label> <span data-i18n="s.cursor.sessions">Show Cursor sessions</span></div>
+          <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="cursor.watchWsl" aria-labelledby="cursorWatchWslLabel"><span></span></label> <span id="cursorWatchWslLabel" data-i18n="s.cursor.watchWsl">Also watch Cursor in WSL (projects opened with Remote - WSL; a stopped distro is never started for this)</span></div>
+          <p class="hint fold" data-i18n="s.cursor.hint">Show recent Cursor agent chats on the AI sessions widget (off by default). Only the last message's role is kept; chat text is never shown, stored or sent. Project names use the folder basename from Cursor's workspaceStorage.</p>
+        </div>
+        <div class="tool" data-alias="pi" data-keywords="pi">
+          <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="pi.sessions" aria-labelledby="piSessionsLabel"><span></span></label> <span id="piSessionsLabel" data-i18n="s.pi.sessions">Show Pi sessions</span></div>
+          <label class="check"><input type="checkbox" data-bind="pi.shareSessionTitles"> <span data-i18n="s.pi.shareSessionTitles">Show Pi session titles on the phone (Pi writes a title for each session)</span></label>
+          <p class="hint fold" data-i18n="s.pi.hint">Show recent Pi agent sessions on the AI sessions widget (off by default). Only session metadata and token counters are kept; prompts, replies and tool arguments are never shown, stored or sent.</p>
+        </div>
+        <div class="tool" data-alias="gentleShell" data-keywords="gentle shell">
+          <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="gentleShell.sessions" aria-labelledby="gentleShellSessionsLabel"><span></span></label> <span id="gentleShellSessionsLabel" data-i18n="s.gentleShell.sessions">Show Gentle Shell sessions</span></div>
+          <label class="check"><input type="checkbox" data-bind="gentleShell.shareSessionTitles"> <span data-i18n="s.gentleShell.shareSessionTitles">Show Gentle Shell session titles on the phone (Gentle Shell writes a title for each session)</span></label>
+          <p class="hint fold" data-i18n="s.gentleShell.hint">Show recent Gentle Shell sessions on the AI sessions widget (off by default). Gentle Shell keeps its own agent folder (~/.gentle-shell/agent), so its sessions are listed as their own entry next to Pi's. Only session metadata and token counters are kept; prompts, replies and tool arguments are never shown, stored or sent. (One entry when Pi is pointed at that same folder.)</p>
+        </div>
+        <div class="tool" data-alias="antigravity" data-keywords="antigravity">
+          <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="antigravity.sessions" aria-labelledby="antigravitySessionsLabel"><span></span></label> <span id="antigravitySessionsLabel" data-i18n="s.antigravity.sessions">Show Antigravity sessions</span></div>
+          <label class="check"><input type="checkbox" data-bind="antigravity.shareSessionTitles"> <span data-i18n="s.antigravity.shareSessionTitles">Show Antigravity chat titles on the phone (Antigravity draws them from the conversation)</span></label>
+          <p class="hint fold" data-i18n="s.antigravity.hint">Show recent Antigravity chats on the AI sessions widget (off by default). Only step metadata and token counters are kept; prompts, replies and tool arguments are never shown, stored or sent.</p>
+        </div>
+        <div class="tool" data-alias="vibe" data-keywords="vibe mistral">
+          <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="vibe.sessions" aria-labelledby="vibeSessionsLabel"><span></span></label> <span id="vibeSessionsLabel" data-i18n="s.vibe.sessions">Show Vibe sessions</span></div>
+          <label class="check"><input type="checkbox" data-bind="vibe.shareSessionTitles"> <span data-i18n="s.vibe.shareSessionTitles">Show Vibe session titles on the phone (Vibe writes a title for each session)</span></label>
+          <p class="hint fold" data-i18n="s.vibe.hint">Show recent Mistral Vibe sessions on the AI sessions widget (off by default). Vibe keeps its sessions under ~/.vibe/logs/session (or $VIBE_HOME/logs/session). Only session metadata and token counters are kept; prompts, replies and tool arguments are never shown, stored or sent.</p>
+        </div>
+        <div class="tool" data-alias="w-sessions" data-keywords="zcode minimax">
+          <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="zcode.sessions" aria-labelledby="zcodeSessionsLabel"><span></span></label> <span id="zcodeSessionsLabel" data-i18n="s.zcode.sessions">Show zcode sessions</span></div>
+          <label class="check"><input type="checkbox" data-bind="zcode.shareSessionTitles"> <span data-i18n="s.zcode.shareSessionTitles">Show zcode session titles on the phone (zcode writes a title for each session)</span></label>
+          <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="minimaxCode.sessions" aria-labelledby="minimaxCodeSessionsLabel"><span></span></label> <span id="minimaxCodeSessionsLabel" data-i18n="s.minimaxCode.sessions">Show MiniMax Code sessions</span></div>
+          <label class="check"><input type="checkbox" data-bind="minimaxCode.shareSessionTitles"> <span data-i18n="s.minimaxCode.shareSessionTitles">Show MiniMax Code session titles on the phone (MiniMax Code writes a title for each session)</span></label>
+        </div>
+        <div class="tool" data-alias="commandCode" data-keywords="command code">
+          <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="commandCode.sessions" aria-labelledby="commandCodeSessionsLabel"><span></span></label> <span id="commandCodeSessionsLabel" data-i18n="s.commandCode.sessions">Show Command Code sessions</span></div>
+          <label class="check"><input type="checkbox" data-bind="commandCode.shareSessionTitles"> <span data-i18n="s.commandCode.shareSessionTitles">Show Command Code session titles on the phone (Command Code writes a title for each session)</span></label>
+          <p class="hint fold" data-i18n="s.commandCode.hint">Show recent Command Code sessions on the AI sessions widget (off by default). Command Code keeps its session files under ~/.commandcode/projects. Only the session's id, working directory, status and times are kept; prompts, replies and tool arguments are never shown, stored or sent.</p>
+        </div>
+        <div class="tool" data-alias="hermes" data-keywords="hermes office kanban">
+          <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="hermes.sessions" aria-labelledby="hermesSessionsLabel"><span></span></label> <span id="hermesSessionsLabel" data-i18n="s.hermes.sessions">Show Hermes sessions</span></div>
+          <label class="check" style="margin-bottom:14px"><input type="checkbox" data-bind="hermes.shareSessionTitles"> <span data-i18n="s.hermes.shareSessionTitles">Show Hermes session titles on the phone (Hermes writes a title for each session)</span></label>
+          <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="hermes.office" aria-labelledby="hermesOfficeLabel"><span></span></label> <span id="hermesOfficeLabel" data-i18n="s.hermes.office">Show the Hermes Office (agents and kanban)</span></div>
+          <label class="check"><input type="checkbox" data-bind="hermes.shareTaskTitles"> <span data-i18n="s.hermes.shareTaskTitles">Show kanban task titles on the phone (off by default; counts are shown either way)</span></label>
+          <div class="field" style="margin-top:8px"><label for="hermesTaskLimit" data-i18n="s.hermes.taskLimit">Kanban tasks per board (1-200)</label><input id="hermesTaskLimit" type="number" min="1" max="200" data-bind="hermes.taskLimit" data-type="int"></div>
+          <p class="hint fold" data-i18n="s.hermes.hint">Show Hermes Agent on the phone (off by default). The agent reads Hermes' local SQLite stores read-only while a switch here is on: session metadata and token counters for the AI sessions widget, and per-profile state plus the kanban board for the Office widget. Stores: $HERMES_HOME/state.db (%LOCALAPPDATA%\hermes on Windows when it exists, ~/.hermes otherwise, plus one store per named profile). Messages, prompts, replies, tool arguments and task bodies are never read, stored or sent.</p>
+        </div>
+        <div class="tool" data-alias="cline" data-keywords="cline">
+          <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="cline.sessions" aria-labelledby="clineSessionsLabel"><span></span></label> <span id="clineSessionsLabel" data-i18n="s.cline.sessions">Show Cline sessions</span></div>
+          <label class="check"><input type="checkbox" data-bind="cline.shareSessionTitles"> <span data-i18n="s.cline.shareSessionTitles">Show Cline session titles on the phone (Cline writes a title for each session)</span></label>
+          <p class="hint fold" data-i18n="s.cline.hint">Show recent Cline sessions on the AI sessions widget (off by default). Cline keeps its session records under ~/.cline/data/sessions (or CLINE_SESSION_DATA_DIR). Only the session's id, working directory, status, model, times and token counters are kept; prompts, replies and tool arguments are never shown, stored or sent.</p>
+        </div>
+        <div class="tool" data-alias="kiro" data-keywords="kiro">
+          <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="kiro.sessions" aria-labelledby="kiroSessionsLabel"><span></span></label> <span id="kiroSessionsLabel" data-i18n="s.kiro.sessions">Show Kiro sessions</span></div>
+          <label class="check"><input type="checkbox" data-bind="kiro.shareSessionTitles"> <span data-i18n="s.kiro.shareSessionTitles">Show Kiro session titles on the phone (Kiro writes a title for each chat)</span></label>
+          <label class="check"><input type="checkbox" data-bind="kiro.shareConversation"> <span data-i18n="s.kiro.shareConversation">Show the conversation on the phone (your recent prompts, Kiro's replies and the names of its last steps, read from the session's messages.jsonl when you open a session)</span></label>
+          <p class="hint fold" data-i18n="s.kiro.hint">Show recent Kiro sessions (IDE and CLI) on the AI sessions widget (off by default). Kiro keeps them under ~/.kiro/sessions, and a running Kiro holds a lease on each one it has open (~/.kiro/session-leases). The row shows the workspace folder, the status (working, waiting for an approval, idle), the model, the credits the session used and how full its context is; prompts, replies and tool arguments stay off the row. Kiro's plan usage (credits used of the month's limit) is the "Kiro" provider of the AI quotas widgets, read from the IDE's own log.</p>
+        </div>
       </div>
 
       <div class="card" data-area="device" id="bridgeCard" style="display:none">
@@ -1634,7 +1664,7 @@ codex</pre>
         </div>
       </div>
 
-      <div class="card" data-area="system">
+      <div class="card" data-area="phone" data-keywords="adb usb cable pair pairing wireless debugging serial">
         <h3 data-i18n="s.conn.title">Phone connection</h3>
         <div class="grid2">
           <div class="field"><label data-i18n="s.conn.phoneToUse">Phone to use</label><select id="serial"></select><span class="hint" data-i18n="s.conn.phoneToUseHint">If several Android devices are connected, choose which one runs the panel.</span>
@@ -1678,13 +1708,13 @@ codex</pre>
         <p id="usbProblem" hidden style="margin:10px 0 0;font-size:13px;color:var(--warn)"></p>
         <p id="webviewProblem" hidden style="margin:10px 0 0;font-size:13px;color:var(--warn)"></p>
       </div>
-      <div class="card" data-area="system">
+      <div class="card" data-area="phone" data-keywords="tablet device devices block">
         <h3 data-i18n="s.phones.title">Phones</h3>
         <p class="hint" style="margin:0 0 12px" data-i18n="s.phones.lead">Several phones (or a phone and a tablet) can use this computer at once, over USB or Wi-Fi. Give each one a name and choose the pages it shows; a phone shows all pages until you choose.</p>
         <div id="phoneList"><p class="hint" data-i18n="s.phones.empty">No phone has connected yet.</p></div>
         <div id="blockedPhoneList" style="margin-top:12px" hidden></div>
       </div>
-      <div class="card" data-status="lan.enabled" data-area="system">
+      <div class="card" data-status="lan.enabled" data-area="phone" data-keywords="pair pairing qr lan network wireless remote">
         <h3 data-i18n="s.wifi.title">Wi-Fi &amp; Tailscale</h3>
         <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="lan.enabled"><span></span></label> <span data-i18n="s.wifi.enable">Let the phone connect without the USB cable</span></div>
         <p class="hint" style="margin:0 0 12px" data-i18n-html="s.wifi.lead">Pair a phone by plugging it in once over USB after turning this on (and restarting), or without a cable:
@@ -1897,6 +1927,7 @@ codex</pre>
 <script src="../panel/locale-zz-codex-profiles.js"></script>
 <script src="../panel/locale-zz-quota-percent.js"></script>
 <script src="../panel/locale-zz-shortcut-rows.js"></script>
+<script src="../panel/locale-zz-settings-simple.js"></script>
 <script src="../panel/i18n.js"></script>
 <script src="../panel/appearance.js"></script>
 <script src="../panel/tones.js"></script>
@@ -8024,9 +8055,7 @@ function applyLanguageUi(langPref) {
   I18n.setLang(langPref || 'auto');
   localizeCatalog();
   I18n.populateSelect($('langSel'), true);
-  I18n.populateSelect($('displayLangSel'), true);
   if ($('langSel')) $('langSel').value = I18n.getPref();
-  if ($('displayLangSel')) $('displayLangSel').value = I18n.getPref();
   I18n.applyDom();
   renderLhmSetup();
   renderPlugins();
@@ -8083,7 +8112,6 @@ function bindLanguage() {
     buildIndex({ keepView: true }); route({ keepView: true }); // a language is a new coat of paint on the same setting, not a move
   };
   if ($('langSel')) $('langSel').onchange = (e) => onPick(e.target.value);
-  if ($('displayLangSel')) $('displayLangSel').onchange = (e) => onPick(e.target.value);
 }
 
 function bindForm() {
@@ -9423,7 +9451,7 @@ window.addEventListener('beforeunload', (e) => { if (!$('save').disabled) { e.pr
 
 // long intro paragraphs show two lines; a click (or Enter) opens the rest
 function fitLeads() {
-  document.querySelectorAll('section > .lead').forEach((p) => {
+  document.querySelectorAll('section > .lead, .card .hint.fold').forEach((p) => {
     p.classList.add('clamp');
     const long = p.classList.contains('open') || p.scrollHeight > p.clientHeight + 1;
     p.classList.toggle('long', long);
@@ -9713,6 +9741,7 @@ function renderGuide(force = false) {
 // The index groups the General cards by the `data-area` each one declares. `layout` is not a card area: its rows are
 // the Pages, Shortcuts and Rules editors, which stay their own sections.
 const AREAS = [
+  { id: 'phone', key: 's.area.phone' },
   { id: 'layout', key: 's.area.layout' },
   { id: 'data', key: 's.area.data' },
   { id: 'connections', key: 's.area.connections' },
@@ -9733,8 +9762,15 @@ try {
   if (Array.isArray(stored)) for (const id of stored) if (typeof id === 'string') collapsedIndexGroups.add(id);
 } catch (_) {}
 
+// An area's "Not in use" list (unused-<area>) starts closed, so it is stored by being opened; every other group is
+// stored by being closed.
+const isUnusedGroup = (id) => id.startsWith('unused-');
+function isIndexCollapsed(id) {
+  return isUnusedGroup(id) ? !collapsedIndexGroups.has(id + ':open') : collapsedIndexGroups.has(id);
+}
 function setIndexCollapsed(id, collapsed) {
-  if (collapsed) collapsedIndexGroups.add(id); else collapsedIndexGroups.delete(id);
+  const key = isUnusedGroup(id) ? id + ':open' : id;
+  if (collapsed === !isUnusedGroup(id)) collapsedIndexGroups.add(key); else collapsedIndexGroups.delete(key);
   try { localStorage.setItem(INDEX_COLLAPSED_KEY, JSON.stringify([...collapsedIndexGroups])); } catch (_) {}
 }
 
@@ -9791,10 +9827,39 @@ function currentRoute() {
   const here = (c) => !c.hidden && c.style.display !== 'none';
   // an area or a setting this build does not have, or one only another system has, opens what is here instead of an
   // empty pane: a stale bookmark and a typed address behave the same as one the page still knows
-  const area = AREAS.some((a) => a.id === (parts[1] || 'layout')) ? (parts[1] || 'layout') : 'layout';
+  // A setting is found by its name wherever it lives now: a card that moved area (Phone connection was under System)
+  // and a tool that became a row of a shared card (Cursor sessions is part of AI sessions) keep their old addresses.
+  let asked = null, anchor = '';
+  if (parts[2]) {
+    asked = generalCards().find((c) => c.dataset.slug === parts[2] && here(c)) || null;
+    if (!asked) {
+      const card = document.querySelector(`#general .card [data-alias="${CSS.escape(parts[2])}"]`)?.closest('.card');
+      if (card && here(card)) { asked = card; anchor = parts[2]; }
+    }
+  }
+  const area = asked ? asked.dataset.area
+    : AREAS.some((a) => a.id === (parts[1] || 'layout')) ? (parts[1] || 'layout') : 'layout';
   const first = generalCards().find((c) => c.dataset.area === area && here(c));
-  const asked = parts[2] ? generalCards().find((c) => c.dataset.area === area && c.dataset.slug === parts[2] && here(c)) : null;
-  return { legacy: '', area, slug: asked ? parts[2] : (area === 'layout' ? '' : (first?.dataset.slug || '')) };
+  return { legacy: '', area, slug: asked ? asked.dataset.slug : (area === 'layout' ? '' : (first?.dataset.slug || '')), anchor };
+}
+
+// Integrations and AI tools that are switched off fold into one "Not in use" list: the index shows what this computer
+// uses, and the filter still finds the rest. Only a card whose every switch is off folds; a card with no switch never does.
+const FOLDED_AREAS = ['connections', 'ai'];
+function isUnused(card, conf) {
+  const paths = (card.dataset.status || '').split(',').map((p) => p.trim()).filter(Boolean);
+  if (!paths.length || !conf) return false;
+  // explicitly off only: a missing value may mean a default this page does not know
+  return paths.every((p) => getPath(conf, p) === false);
+}
+
+// a search result for a control in the header: it focuses the control, so it has no address of its own
+function headerRow(id, title, keywords, note = '') {
+  const a = h('a', { href: '#', id: 'idxHdr-' + id, class: 'idx-search-only' }, h('span', { class: 'nm' }, title), h('span', { class: 'st' }));
+  if (note) a.append(h('span', { class: 'hit' }, note));
+  a.dataset.header = id;
+  a.dataset.keywords = keywords;
+  return a;
 }
 
 function indexRow(href, slug, title) {
@@ -9803,9 +9868,9 @@ function indexRow(href, slug, title) {
   return a;
 }
 
-function indexGroup(id, title, more = false) {
+function indexGroup(id, title, more = false, unused = false) {
   const items = h('div', { class: 'idx-links', id: 'idx-links-' + id });
-  const toggle = h('button', { type: 'button', class: more ? 'idx-sub' : 'idx-title',
+  const toggle = h('button', { type: 'button', class: more || unused ? 'idx-sub' : 'idx-title',
     id: 'idx-toggle-' + id, 'aria-controls': items.id }, title);
   toggle.addEventListener('click', () => {
     const query = $('idxFilter')?.value || '';
@@ -9814,7 +9879,7 @@ function indexGroup(id, title, more = false) {
     setIndexCollapsed(id, open);
     filterIndex(query);
   });
-  const group = h('div', { class: more ? 'idx-rest' : 'idx-group' }, toggle, items);
+  const group = h('div', { class: more ? 'idx-rest' : unused ? 'idx-group idx-unused' : 'idx-group' }, toggle, items);
   group.dataset.area = id;
   return { group, items };
 }
@@ -9829,22 +9894,38 @@ function buildIndex({ keepView = false } = {}) {
   const focusedHref = focusedIndex?.getAttribute('href');
   const focusedId = focusedIndex?.id;
   const navTop = nav ? nav.scrollTop : 0;
+  const openGroupBefore = host.querySelector('a.on')?.closest('[data-area]')?.dataset.area;
   for (const card of generalCards()) card.dataset.slug = slugOf(card);
   host.textContent = '';
+  // folded by the saved settings, not the draft: switching an integration on does not move its row under the pointer
+  let savedCfg = cfg;
+  try { if (saved) savedCfg = JSON.parse(saved); } catch (_) {}
   for (const area of AREAS) {
     const { group, items } = indexGroup(area.id, t(area.key));
+    const unused = [];
     if (area.id === 'layout') {
       for (const id of LAYOUT_ROWS) items.append(indexRow('#' + id, '', t('s.nav.' + id)));
-      items.append(guideIndexRow());
     } else {
       for (const card of generalCards().filter((c) => c.dataset.area === area.id)) {
         const row = indexRow('#s/' + area.id + '/' + card.dataset.slug, card.dataset.slug, cardTitle(card));
+        row.dataset.cardArea = area.id; // a row folded under "Not in use" still answers to its own area's name
         // names a card's heading leaves out (the tools a shared card covers) still find it
         if (card.dataset.keywords) row.dataset.keywords = card.dataset.keywords.toLowerCase();
-        items.append(row);
+        if (FOLDED_AREAS.includes(area.id) && isUnused(card, savedCfg)) unused.push(row);
+        else items.append(row);
       }
+      // the guide walks through connecting a phone, so it sits with the phone's own settings
+      if (area.id === 'phone') items.append(guideIndexRow());
+      if (area.id === 'system') items.append(headerRow('langSel', t('lang.label'), 'language'),
+        headerRow('themeSel', t('s.display.theme'), 'theme dark light', t('s.hdr.themeHint')));
     }
     host.append(group);
+    // right under its own area, so MQTT is still looked for, and found, under Connections
+    if (unused.length) {
+      const { group: fold, items: folded } = indexGroup('unused-' + area.id, t('s.idx.unused') + ' (' + unused.length + ')', false, true);
+      folded.append(...unused);
+      host.append(fold);
+    }
   }
   const { group: rest, items } = indexGroup('more', t('s.idx.more'), true);
   for (const id of LEGACY_ROWS) items.append(indexRow('#' + id, '', t('s.nav.' + id)));
@@ -9852,6 +9933,13 @@ function buildIndex({ keepView = false } = {}) {
   refreshIndexStatus();
   filterIndex(query);
   markIndex({ reveal: !keepView });
+  // a save that switches the open setting off moves its row under a closed "Not in use": shown for this visit, so the
+  // index still says where you are
+  const openGroup = host.querySelector('a.on')?.closest('[data-area]')?.dataset.area;
+  if (openGroup && openGroupBefore && openGroup !== openGroupBefore && isIndexCollapsed(openGroup)) {
+    revealedIndexGroup = openGroup;
+    filterIndex(query);
+  }
   if (keepView) {
     if (nav) nav.scrollTop = navTop;
     const focus = focusedId ? $(focusedId) : [...host.querySelectorAll('a')].find((a) => a.getAttribute('href') === focusedHref);
@@ -9883,11 +9971,16 @@ function markIndex({ reveal = true } = {}) {
     a.classList.toggle('on', current);
     if (current) { a.setAttribute('aria-current', 'page'); row = a; } else a.removeAttribute('aria-current');
   });
+  const toggle = $('navToggle');
+  if (toggle) {
+    const area = row?.dataset.cardArea ? areaTitle(row.dataset.cardArea) : row?.closest('[data-area]')?.querySelector('.idx-title, .idx-sub')?.textContent;
+    toggle.textContent = [area, row?.querySelector('.nm')?.textContent].filter(Boolean).join(' › ') || t('s.idx.nav');
+  }
   if (row && reveal) {
     const group = row.closest('[data-area]');
     const query = $('idxFilter')?.value || '';
     // also while filtering: the filter keeps its matches visible, and the right area is open once it clears
-    const area = group && collapsedIndexGroups.has(group.dataset.area) ? group.dataset.area : '';
+    const area = group && isIndexCollapsed(group.dataset.area) ? group.dataset.area : '';
     if (area !== revealedIndexGroup) { revealedIndexGroup = area; filterIndex(query); }
     if (!row.hidden && !row.closest('[hidden]')) revealIndexRow(row);
   }
@@ -9896,7 +9989,8 @@ function markIndex({ reveal = true } = {}) {
 // so opening a setting near the bottom does not leave the reader looking at the top of a list that no longer says where
 // they are. The window itself does not move: that is the setting's own scroll.
 function revealIndexRow(row) {
-  const nav = $('nav');
+  // stacked on a narrow screen, the list scrolls by itself under the filter; otherwise the whole column scrolls
+  const nav = getComputedStyle($('idxList')).overflowY === 'auto' ? $('idxList') : $('nav');
   if (!nav || nav.scrollHeight <= nav.clientHeight) return;
   // the row's place inside the column, from the boxes: offsetTop measures against whichever ancestor is positioned, and
   // the column is not positioned when it is stacked
@@ -9906,23 +10000,77 @@ function revealIndexRow(row) {
   else if (bottom + pad > nav.scrollTop + nav.clientHeight) nav.scrollTop = bottom + pad - nav.clientHeight;
 }
 
+// The words a card's controls are labelled with, in the language on screen: "orientation" finds Display and names the
+// field under the row. Labels only, never what was typed into a field, and not the long hints, which would match anything.
+const FIELD_LABELS = 'label, .check > span, .row > span:not(.hint)';
+const rowHits = new WeakMap();
+// lower case in the language on screen: Turkish "izin" finds "İzin ver"
+const foldCase = (text) => (text || '').toLocaleLowerCase(window.PhoneBoxI18n?.getLocale?.() || undefined);
+function fieldHit(card, needle) {
+  // from three letters, or two outside ASCII (方位 is a whole word): "on" is how the index is filtered by status, and
+  // nearly every label contains it
+  if (!card || needle.length < (/^[\x00-\x7f]*$/.test(needle) ? 3 : 2)) return null;
+  // a control's own label before a group heading of the same words, so the hit can take the focus
+  for (const selector of [FIELD_LABELS, 'h4, legend']) {
+    for (const el of card.querySelectorAll(selector)) {
+      const text = (el.textContent || '').trim();
+      if (text && text.length < 200 && foldCase(text).includes(needle) && !el.closest('[hidden]')) return el;
+    }
+  }
+  return null;
+}
+// a tool of a shared card found by a name its label may not spell out ("pi", "mistral"): its first switch is the hit
+function toolHit(card, needle) {
+  if (!card || needle.length < 2) return null;
+  for (const tool of card.querySelectorAll('.tool[data-keywords]')) {
+    if (tool.dataset.keywords.split(' ').some((w) => w.startsWith(needle))) return tool.querySelector('.row > span, label.check > span');
+  }
+  return null;
+}
+function showRowHit(a, field) {
+  rowHits.set(a, field);
+  let note = a.querySelector('.hit');
+  if (!field) { if (note) note.hidden = true; return; }
+  if (!note) { note = h('span', { class: 'hit' }); a.append(note); }
+  note.textContent = (field.textContent || '').trim().replace(/\s+/g, ' ');
+  note.hidden = false;
+}
+
 function filterIndex(query) {
-  const needle = (query || '').trim().toLowerCase();
+  const needle = foldCase((query || '').trim());
   let shown = 0;
+  const cards = new Map(generalCards().map((c) => [c.dataset.slug, c]));
+  $('nav')?.classList.toggle('filtering', !!needle);
+  // an area's name matches only from the start of one of its words, so "on" doesn't list every Connections row
+  const startsWord = (text) => !!needle && foldCase(text).split(/\s+/).some((w) => w.startsWith(needle));
+  const namedAreas = new Set(AREAS.filter((area) => startsWord(t(area.key))).map((area) => area.id));
   document.querySelectorAll('#idxList .idx-group, #idxList .idx-rest').forEach((group) => {
     let visible = 0;
     const toggle = group.firstElementChild;
-    // an area's name matches only from the start of one of its words, so "on" doesn't list every Connections row
-    const matchesGroup = !needle || (toggle.textContent || '').toLowerCase().split(/\s+/).some((w) => w.startsWith(needle));
+    const matchesGroup = !needle || startsWord(toggle.textContent);
     group.querySelectorAll('a').forEach((a) => {
+      // the row's own words: its name and value, not the field it named for the last query
+      const own = foldCase([...a.children].filter((c) => !c.classList.contains('hit')).map((c) => c.textContent).join(' '));
       // a row the page keeps off this system matches nothing, whatever it says
-      const hit = !a.classList.contains('idx-off') && (matchesGroup || (a.textContent || '').toLowerCase().includes(needle)
-        || (a.dataset.keywords || '').includes(needle));
+      const off = a.classList.contains('idx-off');
+      // the header's Language and Theme are rows only while searching: they open nothing, they take the focus
+      if (a.dataset.header) {
+        const hit = !!needle && (own.includes(needle) || (a.dataset.keywords || '').includes(needle));
+        a.hidden = !hit;
+        if (hit) visible++;
+        return;
+      }
+      const named = matchesGroup || namedAreas.has(a.dataset.cardArea) || own.includes(needle);
+      // a keyword still looks for the field it names: "kiro" finds AI sessions and lands on the Kiro switch
+      const field = !off && !named && a.dataset.slug
+        ? fieldHit(cards.get(a.dataset.slug), needle) || toolHit(cards.get(a.dataset.slug), needle) : null;
+      const hit = !off && (named || !!field || (a.dataset.keywords || '').includes(needle));
+      showRowHit(a, field);
       a.hidden = !hit;
       if (hit) visible++;
     });
     group.hidden = visible === 0;
-    const expanded = !!needle || group.dataset.area === revealedIndexGroup || !collapsedIndexGroups.has(group.dataset.area);
+    const expanded = !!needle || group.dataset.area === revealedIndexGroup || !isIndexCollapsed(group.dataset.area);
     // Keep matches open during search and preserve the manual state for when the filter clears.
     toggle.setAttribute('aria-expanded', String(expanded));
     toggle.disabled = !!needle;
@@ -9941,6 +10089,74 @@ function bindIndex() {
   }
   const clear = $('idxClear');
   if (clear) clear.addEventListener('click', () => { if (input) { input.value = ''; input.focus(); } filterIndex(''); });
+  const nav = $('nav'), toggle = $('navToggle');
+  // narrow screens: the list folds under one button that names where you are, so the setting comes first
+  // one state shows the list and says so on the button; it only matters where the button is shown
+  const setOpen = (open) => {
+    nav?.classList.toggle('open', open);
+    toggle?.setAttribute('aria-expanded', String(open));
+    if (open) { const on = nav.querySelector('#idxList a.on'); if (on) revealIndexRow(on); }
+  };
+  const folding = () => !!toggle && getComputedStyle(toggle).display !== 'none';
+  if (toggle) toggle.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
+  // typing a filter shows its matches
+  if (input) input.addEventListener('input', () => { if (input.value.trim()) setOpen(true); });
+  $('idxList')?.addEventListener('click', (e) => {
+    const a = e.target.closest('a');
+    if (!a) return;
+    const folded = folding();
+    if (folded) {
+      setOpen(false);
+      // the focused row is now hidden: whatever opens takes the focus, else the button that holds the list does
+      const rescue = () => { const f = document.activeElement; if (!f || f === document.body || f.closest('#idxList')) toggle.focus({ preventScroll: true }); };
+      if (a.getAttribute('href') !== location.hash && !a.dataset.header) window.addEventListener('hashchange', rescue, { once: true });
+      else setTimeout(rescue);
+    }
+    if (a.dataset.header) {
+      e.preventDefault();
+      revealField($(a.dataset.header));
+      return;
+    }
+    // a row found by one of its fields opens the setting at that field
+    pendingField = rowHits.get(a) || null;
+    if (a.getAttribute('href') !== location.hash) return; // the address changes, and route() takes it from here
+    if (pendingField) revealField();
+    // the list that held the focused row just closed: the focus goes to the setting, not to the page
+    else if (folded) (cardBySlug(a.dataset.slug) || toggle).focus({ preventScroll: true });
+  });
+}
+
+let pendingField = null;
+const CONTROL = 'input:not([type="hidden"]), select, textarea';
+// The control a label names: its for=, the one inside it, else the nearest sibling after it (a field's label) or before
+// it (a switch's words come after the switch). A wrapper can hold two fields, so its first control is the last guess.
+function controlFor(el, box) {
+  if (el.matches(CONTROL)) return el;
+  const label = el.closest('label');
+  if (label?.htmlFor) return document.getElementById(label.htmlFor);
+  const inside = label?.querySelector(CONTROL);
+  if (inside) return inside;
+  for (const step of ['nextElementSibling', 'previousElementSibling']) {
+    for (let n = (label || el)[step]; n; n = n[step]) {
+      const c = n.matches(CONTROL) ? n : n.querySelector(CONTROL);
+      if (c) return c;
+    }
+  }
+  return box.querySelector(CONTROL);
+}
+function revealField(el = pendingField) {
+  pendingField = null;
+  if (!el || !el.isConnected || el.closest('.solo-off, [hidden]')) return;
+  const box = el.closest('.field, .row, label.check, .hdr-sel') || el;
+  box.scrollIntoView({ block: 'center' });
+  // a heading names no control: the setting itself takes the focus
+  const target = el.matches('h4, legend') ? el.closest('.card') : controlFor(el, box);
+  if (target && !target.matches(CONTROL)) target.tabIndex = -1;
+  target?.focus({ preventScroll: true });
+  box.classList.remove('idx-flash');
+  void box.offsetWidth; // restart the outline when the same field is found twice
+  box.classList.add('idx-flash');
+  setTimeout(() => box.classList.remove('idx-flash'), 1800);
 }
 
 // A save or a language change draws the same setting again, and the reader keeps the place and the field they were in:
@@ -9959,6 +10175,10 @@ function route({ keepView = false } = {}) {
   if (id === 'pages') fillSubKeys();
   if (focused && !keepView) window.scrollTo(0, 0);
   fitLeads();
+  if (focused && !keepView) {
+    if (r.anchor) revealField(cardBySlug(r.slug)?.querySelector(`[data-alias="${CSS.escape(r.anchor)}"]`));
+    else revealField();
+  }
   if (askedGuide && !$('setupGuide').hidden) $('setupGuide').scrollIntoView({ block: 'nearest' });
 }
 window.addEventListener('hashchange', () => route());
