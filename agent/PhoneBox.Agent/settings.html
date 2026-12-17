@@ -264,6 +264,7 @@ button.pic-crop:hover { border-color: var(--accent); }
 .guide-state { font-weight: 600; }
 .guide-state.ok { color: var(--ok); }
 .guide-state.warn { color: var(--warn); }
+.hint.warn { color: var(--warn); } /* a Shortcut grid holding fewer keys than are ticked */
 .guide-looks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .guide-looks .tpl[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
 .guide-looks .tpl small { overflow-wrap: anywhere; }
@@ -1895,6 +1896,7 @@ codex</pre>
 <script src="../panel/locale-zz-claude-remote.js"></script>
 <script src="../panel/locale-zz-codex-profiles.js"></script>
 <script src="../panel/locale-zz-quota-percent.js"></script>
+<script src="../panel/locale-zz-shortcut-rows.js"></script>
 <script src="../panel/i18n.js"></script>
 <script src="../panel/appearance.js"></script>
 <script src="../panel/tones.js"></script>
@@ -2427,7 +2429,8 @@ function widgetSummary(w) {
     case 'label': return o.text || '';
     case 'countdown': return o.label || '';
     case 'button': return cfg.shortcuts.find((s) => s.id === o.id)?.label || 'pick a shortcut';
-    case 'shortcuts': return (o.ids?.length ? tcv('{n} keys', { n: o.ids.length }) : tc('all keys')) + ' · ' + tcv('{n} columns', { n: o.columns || 4 });
+    case 'shortcuts': return (o.ids?.length ? tcv('{n} keys', { n: o.ids.length }) : tc('all keys')) + ' · ' + tcv('{n} columns', { n: o.columns || 4 })
+      + (shortcutGridRows(o) ? ' · ' + tcv('{n} rows', { n: shortcutGridRows(o) }) : '');
     case 'worldclock': return (o.zones || d.options[0]?.default || []).map((z) => z.split('=')[0]).join(' · ');
     case 'quotas': case 'codexbar': return (Array.isArray(o.providers) ? o.providers : sharedProviders()).join(' + ');
     case 'quotaring': return `${choice('provider')} · ${choice('limit').split(' (')[0]}`;
@@ -3735,6 +3738,14 @@ function finishDetachedOutputUpload(page, output, stack, id, previous, next) {
   if (curPage()?.widgets[selWidget] === widget) renderInspector();
 }
 
+/** A Shortcut grid's set number of rows (0 = automatic, every key fits), as the panel reads it. */
+function shortcutGridRows(o) { return Math.min(8, Math.max(0, Math.floor(Number(o.rows) || 0))); }
+/** How many keys a Shortcut grid shows: rows × columns, or 0 when its rows are automatic. */
+function shortcutGridCapacity(o) {
+  const rows = shortcutGridRows(o);
+  return rows ? rows * Math.min(8, Math.max(1, Math.floor(Number(o.columns) || 4))) : 0;
+}
+
 function optionField(w, o, onValChange, stack) {
   if (o.type === 'stack-widgets' || (w.type === 'stack' && o.key === 'widgets')) {
     return renderStackWidgetsOption(w, o);
@@ -3921,8 +3932,14 @@ function optionField(w, o, onValChange, stack) {
       load();
       return field(h('div', { class: 'row', style: { gap: '8px', alignItems: 'flex-start' } }, list, h('button', { class: 'btn sm', onclick: load }, t('s.js.refresh'))));
     }
-    case 'number':
-      return field(h('input', { type: 'number', min: o.min, max: o.max, step: o.step, value: v ?? '', style: { maxWidth: '140px' }, onchange: (e) => set(o.key, e.target.value === '' ? o.default : Number(e.target.value)) }));
+    case 'number': {
+      // a Shortcut grid's columns and rows set how many keys its picker lets you tick: it is drawn again
+      const sizesGrid = w.type === 'shortcuts' && (o.key === 'columns' || o.key === 'rows') && !onValChange;
+      return field(h('input', { type: 'number', min: o.min, max: o.max, step: o.step, value: v ?? '', style: { maxWidth: '140px' }, onchange: (e) => {
+        set(o.key, e.target.value === '' ? o.default : Number(e.target.value));
+        if (sizesGrid) renderInspector();
+      } }));
+    }
     case 'textarea':
       return field(h('textarea', { rows: /^command/.test(o.key) ? 3 : 4, style: /^command/.test(o.key) ? { fontFamily: 'Consolas, monospace', fontSize: '12.5px' } : {}, oninput: (e) => set(o.key, e.target.value) }, v ?? ''),
         o.key === 'command' ? h('span', { class: 'hint' }, t('s.js.runHint'))
@@ -4023,9 +4040,30 @@ function optionField(w, o, onValChange, stack) {
     case 'plex-playlists': return plexPlaylistsEditor(w, o, set);
     case 'shortcuts': {
       const cur = () => { const x = optVal(w, o); return Array.isArray(x) ? x : []; };
-      return field(h('div', { class: 'opts' }, ...cfg.shortcuts.map((s) => h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: cur().includes(s.id), onchange: (e) => {
-        set(o.key, cfg.shortcuts.map((x) => x.id).filter((id) => (id === s.id ? e.target.checked : cur().includes(id))));
-      } }), rich(`${s.icon} ${s.label || s.id}`)))));
+      // a Shortcut grid with a set number of rows holds rows × columns keys: once that many are ticked the rest are locked,
+      // and the note says when more are ticked, or (none ticked = all) more exist, than the phone can show
+      const cap = w.type === 'shortcuts' && o.key === 'ids' ? shortcutGridCapacity(w.options || {}) : 0;
+      const note = h('span', { class: 'hint warn', hidden: true });
+      const boxes = [];
+      const refresh = () => {
+        if (!cap) return;
+        const ticked = cur().filter((id) => cfg.shortcuts.some((s) => s.id === id)).length;
+        const wanted = ticked || cfg.shortcuts.length;
+        boxes.forEach((b) => { b.disabled = ticked >= cap && !b.checked; });
+        note.textContent = wanted > cap ? tcv('Only the first {max} of {n} keys fit. Add rows or columns to show them all.', { max: cap, n: wanted })
+          : ticked === cap ? tcv('Full: {n} of {max} keys. Add rows or columns to add more.', { n: ticked, max: cap }) : '';
+        note.hidden = !note.textContent;
+      };
+      const picker = field(h('div', { class: 'opts' }, ...cfg.shortcuts.map((s) => {
+        const box = h('input', { type: 'checkbox', checked: cur().includes(s.id), onchange: (e) => {
+          set(o.key, cfg.shortcuts.map((x) => x.id).filter((id) => (id === s.id ? e.target.checked : cur().includes(id))));
+          refresh();
+        } });
+        boxes.push(box);
+        return h('label', { class: 'check' }, box, rich(`${s.icon} ${s.label || s.id}`));
+      })), note);
+      refresh();
+      return picker;
     }
     default:
       return field(h('input', { type: 'text', value: v ?? '', oninput: (e) => set(o.key, e.target.value) }),

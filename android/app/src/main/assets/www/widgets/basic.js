@@ -2151,9 +2151,13 @@ W.shortcuts = {
       return {};
     }
     const cols = Math.min(8, Math.max(1, o.columns || 4));
-    const grid = h('div', 'deck-grid', ...list.map(keyButton));
-    grid.style.gridTemplateColumns = `repeat(${Math.min(cols, list.length)}, 1fr)`;
-    grid.style.gridTemplateRows = `repeat(${Math.ceil(list.length / cols)}, 1fr)`;
+    // Rows 0 (automatic) fits every key; a set number of rows keeps rows × columns cells of a fixed size and shows the
+    // first keys that fit (the layout editor says when more are ticked, or more exist, than fit)
+    const rows = Math.min(8, Math.max(0, Math.floor(Number(o.rows) || 0)));
+    const shown = rows ? list.slice(0, rows * cols) : list;
+    const grid = h('div', 'deck-grid', ...shown.map(keyButton));
+    grid.style.gridTemplateColumns = `repeat(${rows ? cols : Math.min(cols, list.length)}, 1fr)`;
+    grid.style.gridTemplateRows = `repeat(${rows || Math.ceil(list.length / cols)}, 1fr)`;
     box.append(grid);
     return { update: () => applyToggles(box) };
   },
