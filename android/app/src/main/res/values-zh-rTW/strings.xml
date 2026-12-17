@@ -44,6 +44,9 @@
     <string name="bridge_access_missing">尚未允許通知存取權。PhoneBox 需要它才能看到你的通知。</string>
     <string name="bridge_access_granted">已允許通知存取權。</string>
     <string name="bridge_access_button">允許通知存取權</string>
+    <string name="notif_ask_message">PhoneBox 的部分功能需要存取這支手機的通知。輕觸「允許」，然後在 Android 開啟的設定中開啟 PhoneBox。</string>
+    <string name="notif_ask_allow">允許</string>
+    <string name="notif_ask_later">稍後再說</string>
     <string name="bridge_restricted_help">如果開關是灰色的（Android 13 以上）：開啟應用程式資訊，點一下右上角的 ⋮，選擇「允許受限制的設定」，然後返回再試一次。</string>
     <string name="bridge_app_info_button">開啟應用程式資訊</string>
     <string name="bridge_apps_title">在 Mac 上顯示的 App</string>

@@ -44,6 +44,9 @@
     <string name="bridge_access_missing">Akses notifikasi belum diizinkan. PhoneBox membutuhkannya untuk melihat notifikasi Anda.</string>
     <string name="bridge_access_granted">Akses notifikasi diizinkan.</string>
     <string name="bridge_access_button">Izinkan akses notifikasi</string>
+    <string name="notif_ask_message">Beberapa fitur PhoneBox memerlukan akses ke notifikasi ponsel ini. Ketuk Izinkan, lalu aktifkan PhoneBox di setelan yang dibuka Android.</string>
+    <string name="notif_ask_allow">Izinkan</string>
+    <string name="notif_ask_later">Nanti saja</string>
     <string name="bridge_restricted_help">Jika sakelar berwarna abu-abu (Android 13 ke atas): buka Info aplikasi, ketuk ⋮ di kanan atas, pilih Izinkan setelan terbatas, lalu kembali dan coba lagi.</string>
     <string name="bridge_app_info_button">Buka Info aplikasi</string>
     <string name="bridge_apps_title">Aplikasi yang ditampilkan di Mac</string>

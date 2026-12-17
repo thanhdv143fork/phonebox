@@ -46,6 +46,9 @@
     <string name="bridge_access_missing">Chưa cho phép truy cập thông báo. PhoneBox cần quyền này để xem thông báo của bạn.</string>
     <string name="bridge_access_granted">Đã cho phép truy cập thông báo.</string>
     <string name="bridge_access_button">Cho phép truy cập thông báo</string>
+    <string name="notif_ask_message">Một số tính năng của PhoneBox cần quyền truy cập thông báo của điện thoại này. Chạm Cho phép, rồi bật PhoneBox trong phần cài đặt mà Android mở ra.</string>
+    <string name="notif_ask_allow">Cho phép</string>
+    <string name="notif_ask_later">Để sau</string>
     <string name="bridge_restricted_help">Nếu công tắc bị mờ (Android 13 trở lên): mở Thông tin ứng dụng, chạm ⋮ ở góc trên bên phải, chọn Cho phép cài đặt bị hạn chế, rồi quay lại thử lại.</string>
     <string name="bridge_app_info_button">Mở Thông tin ứng dụng</string>
     <string name="bridge_apps_title">Ứng dụng hiện trên Mac</string>

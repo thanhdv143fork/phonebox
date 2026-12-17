@@ -44,6 +44,9 @@
     <string name="bridge_access_missing">دسترسی به اعلان‌ها هنوز داده نشده است. PhoneBox برای دیدن اعلان‌هایتان به آن نیاز دارد.</string>
     <string name="bridge_access_granted">دسترسی به اعلان‌ها مجاز است.</string>
     <string name="bridge_access_button">اجازه دسترسی به اعلان‌ها</string>
+    <string name="notif_ask_message">برخی از قابلیت‌های PhoneBox به دسترسی به اعلان‌های این گوشی نیاز دارند. روی اجازه دادن بزنید، سپس PhoneBox را در تنظیماتی که Android باز می‌کند روشن کنید.</string>
+    <string name="notif_ask_allow">اجازه دادن</string>
+    <string name="notif_ask_later">الان نه</string>
     <string name="bridge_restricted_help">اگر کلید خاکستری شده است (Android 13 و بالاتر): App info را باز کنید، روی ⋮ در بالا بزنید، Allow restricted settings را برگزینید و سپس برگردید و دوباره تلاش کنید.</string>
     <string name="bridge_app_info_button">باز کردن اطلاعات برنامه</string>
     <string name="bridge_apps_title">برنامه‌های نمایش‌داده‌شده روی Mac</string>

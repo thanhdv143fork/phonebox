@@ -64,6 +64,13 @@ object BridgePrefs {
         prefs(context).edit().putString("phoneMediaPlayerOrder", pkgs.joinToString(",")).apply()
     }
 
+    /** Whether the panel has asked for notification access already: it asks once, on the first start, and never again. */
+    fun askedNotificationAccess(context: Context): Boolean = prefs(context).getBoolean("askedNotificationAccess", false)
+
+    fun setAskedNotificationAccess(context: Context) {
+        prefs(context).edit().putBoolean("askedNotificationAccess", true).apply()
+    }
+
     /** Whether the phone has asked for Contacts already: it asks once, and the owner can still allow it in Android's settings. */
     fun askedContacts(context: Context): Boolean = prefs(context).getBoolean("askedContacts", false)
 

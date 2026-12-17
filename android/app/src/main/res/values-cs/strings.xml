@@ -44,6 +44,9 @@
     <string name="bridge_access_missing">Přístup k oznámením zatím není povolen. PhoneBox ho potřebuje, aby viděl vaše oznámení.</string>
     <string name="bridge_access_granted">Přístup k oznámením je povolen.</string>
     <string name="bridge_access_button">Povolit přístup k oznámením</string>
+    <string name="notif_ask_message">Některé funkce PhoneBoxu potřebují přístup k oznámením tohoto telefonu. Klepněte na Povolit a pak zapněte PhoneBox v nastavení, které Android otevře.</string>
+    <string name="notif_ask_allow">Povolit</string>
+    <string name="notif_ask_later">Teď ne</string>
     <string name="bridge_restricted_help">Pokud je přepínač zašedlý (Android 13 a novější): otevřete Informace o aplikaci, klepněte na ⋮ vpravo nahoře, vyberte Povolit omezená nastavení a zkuste to znovu.</string>
     <string name="bridge_app_info_button">Otevřít informace o aplikaci</string>
     <string name="bridge_apps_title">Aplikace zobrazované v Macu</string>

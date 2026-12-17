@@ -1111,8 +1111,59 @@ class MainActivity : Activity(), SensorEventListener {
         // "null" to nobody, and the panel would keep showing the song. The page ignores a null after a null, so it costs no redraw.
         pushPhoneMedia(if (BridgePrefs.phoneMediaEnabled(applicationContext)) PhoneMediaMonitor.current() else "null")
         hideSystemUi()
+        askNotificationAccessOnce()
         sensors?.getDefaultSensor(Sensor.TYPE_LIGHT)?.let { sensors?.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL) }
         sensors?.getDefaultSensor(Sensor.TYPE_PROXIMITY)?.let { sensors?.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL) }
+    }
+
+    private var accessAsk: AlertDialog? = null
+
+    /**
+     * The first start asks for notification access, once: Android has no permission prompt for it, only its settings page, so
+     * people did not find it. Allow turns on the phone's-music switch, which keeps the listener enabled (PhoneBox is not in
+     * Android's list otherwise; nothing leaves the phone), and opens that page. Asked from onResume, so after App info (the
+     * restricted-settings step) the question comes back; Allow or Not now ends it for good.
+     */
+    private fun askNotificationAccessOnce() {
+        if (accessAsk != null || isFinishing || BridgePrefs.askedNotificationAccess(this)) return
+        if (BridgeEntryPoints.notificationAccessAllowed(this)) { BridgePrefs.setAskedNotificationAccess(this); return }
+        val context = pairingContext()
+        // restricted settings (a greyed-out switch for an app installed from a file) exist from Android 13 only
+        val restricted = Build.VERSION.SDK_INT >= 33
+        val message = context.getString(R.string.notif_ask_message) +
+            if (restricted) "\n\n" + context.getString(R.string.bridge_restricted_help) else ""
+        accessAsk = AlertDialog.Builder(this)
+            .setTitle(context.getString(R.string.bridge_access_button))
+            .setMessage(message)
+            .setPositiveButton(context.getString(R.string.notif_ask_allow)) { _, _ ->
+                BridgePrefs.setAskedNotificationAccess(this)
+                BridgePrefs.setPhoneMediaEnabled(this, true)
+                BridgeEntryPoints.update(this)
+                openNotificationAccess()
+            }
+            .setNegativeButton(context.getString(R.string.notif_ask_later)) { _, _ -> BridgePrefs.setAskedNotificationAccess(this) }
+            .apply {
+                if (restricted) setNeutralButton(context.getString(R.string.bridge_app_info_button)) { _, _ ->
+                    startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$packageName")))
+                }
+            }
+            .setCancelable(false)
+            .setOnDismissListener { accessAsk = null; hideSystemUi() }
+            .show()
+            .also { d -> listOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL).forEach { d.getButton(it)?.isAllCaps = false } }
+        accessAsk?.window?.decorView?.layoutDirection = context.resources.configuration.layoutDirection
+    }
+
+    /** PhoneBox's own switch on Android 11 and later, the list of apps before that (or when a phone lacks the page). */
+    private fun openNotificationAccess() {
+        val listener = ComponentName(this, PhoneNotificationListener::class.java).flattenToString()
+        val pages = listOfNotNull(
+            if (Build.VERSION.SDK_INT >= 30) Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                .putExtra(android.provider.Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, listener) else null,
+            Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"),
+            Intent(android.provider.Settings.ACTION_SETTINGS),
+        )
+        for (page in pages) try { startActivity(page); return } catch (_: Exception) {}
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {

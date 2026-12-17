@@ -44,6 +44,9 @@
     <string name="bridge_access_missing">Dostęp do powiadomień nie jest jeszcze dozwolony. PhoneBox potrzebuje go, aby widzieć Twoje powiadomienia.</string>
     <string name="bridge_access_granted">Dostęp do powiadomień jest dozwolony.</string>
     <string name="bridge_access_button">Zezwól na dostęp do powiadomień</string>
+    <string name="notif_ask_message">Niektóre funkcje PhoneBox potrzebują dostępu do powiadomień tego telefonu. Kliknij Zezwól, a potem włącz PhoneBox w ustawieniach, które otworzy Android.</string>
+    <string name="notif_ask_allow">Zezwól</string>
+    <string name="notif_ask_later">Nie teraz</string>
     <string name="bridge_restricted_help">Jeśli przełącznik jest wyszarzony (Android 13 i nowszy): otwórz Informacje o aplikacji, dotknij ⋮ w prawym górnym rogu, wybierz Zezwól na ustawienia z ograniczeniami, a potem wróć i spróbuj ponownie.</string>
     <string name="bridge_app_info_button">Otwórz informacje o aplikacji</string>
     <string name="bridge_apps_title">Aplikacje pokazywane na Macu</string>

@@ -44,6 +44,9 @@
     <string name="bridge_access_missing">Der Zugriff auf Benachrichtigungen ist noch nicht erlaubt. PhoneBox braucht ihn, um deine Benachrichtigungen zu sehen.</string>
     <string name="bridge_access_granted">Der Zugriff auf Benachrichtigungen ist erlaubt.</string>
     <string name="bridge_access_button">Zugriff auf Benachrichtigungen erlauben</string>
+    <string name="notif_ask_message">Einige PhoneBox-Funktionen brauchen Zugriff auf die Benachrichtigungen dieses Telefons. Tippe auf Zulassen und schalte PhoneBox dann in den Einstellungen ein, die Android öffnet.</string>
+    <string name="notif_ask_allow">Zulassen</string>
+    <string name="notif_ask_later">Nicht jetzt</string>
     <string name="bridge_restricted_help">Wenn der Schalter ausgegraut ist (Android 13 und neuer): App-Info öffnen, oben rechts auf ⋮ tippen, „Eingeschränkte Einstellungen zulassen“ wählen und es danach erneut versuchen.</string>
     <string name="bridge_app_info_button">App-Info öffnen</string>
     <string name="bridge_apps_title">Apps, die am Mac erscheinen</string>

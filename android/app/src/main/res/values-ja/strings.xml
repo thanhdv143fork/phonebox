@@ -44,6 +44,9 @@
     <string name="bridge_access_missing">通知へのアクセスがまだ許可されていません。PhoneBox が通知を見るために必要です。</string>
     <string name="bridge_access_granted">通知へのアクセスは許可されています。</string>
     <string name="bridge_access_button">通知へのアクセスを許可</string>
+    <string name="notif_ask_message">PhoneBox の一部の機能には、このスマートフォンの通知へのアクセスが必要です。「許可」をタップし、Android が開く設定で PhoneBox をオンにしてください。</string>
+    <string name="notif_ask_allow">許可</string>
+    <string name="notif_ask_later">後で</string>
     <string name="bridge_restricted_help">スイッチがグレーになっている場合（Android 13 以降）：アプリ情報を開き、右上の ⋮ をタップして「制限付き設定を許可」を選び、戻ってもう一度試してください。</string>
     <string name="bridge_app_info_button">アプリ情報を開く</string>
     <string name="bridge_apps_title">Mac に表示するアプリ</string>

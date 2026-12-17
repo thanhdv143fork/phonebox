@@ -44,6 +44,9 @@
     <string name="bridge_access_missing">Aún no se permite el acceso a las notificaciones. PhoneBox lo necesita para ver tus notificaciones.</string>
     <string name="bridge_access_granted">Se permite el acceso a las notificaciones.</string>
     <string name="bridge_access_button">Permitir el acceso a las notificaciones</string>
+    <string name="notif_ask_message">Algunas funciones de PhoneBox necesitan acceso a las notificaciones de este teléfono. Toca Permitir y luego activa PhoneBox en los ajustes que abra Android.</string>
+    <string name="notif_ask_allow">Permitir</string>
+    <string name="notif_ask_later">Ahora no</string>
     <string name="bridge_restricted_help">Si el interruptor aparece atenuado (Android 13 y posteriores): abre Información de la app, toca ⋮ arriba a la derecha, elige Permitir ajustes restringidos y vuelve a intentarlo.</string>
     <string name="bridge_app_info_button">Abrir información de la app</string>
     <string name="bridge_apps_title">Apps que se muestran en el Mac</string>

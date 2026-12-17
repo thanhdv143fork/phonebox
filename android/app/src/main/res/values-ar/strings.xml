@@ -44,6 +44,9 @@
     <string name="bridge_access_missing">لم يُسمح بالوصول إلى الإشعارات بعد. يحتاج PhoneBox إليه لرؤية إشعاراتك.</string>
     <string name="bridge_access_granted">الوصول إلى الإشعارات مسموح.</string>
     <string name="bridge_access_button">السماح بالوصول إلى الإشعارات</string>
+    <string name="notif_ask_message">تحتاج بعض ميزات PhoneBox إلى الوصول إلى إشعارات هذا الهاتف. اضغط سماح، ثم فعّل PhoneBox في الإعدادات التي يفتحها Android.</string>
+    <string name="notif_ask_allow">سماح</string>
+    <string name="notif_ask_later">ليس الآن</string>
     <string name="bridge_restricted_help">إذا كان المفتاح باهتًا (Android 13 والأحدث): افتح معلومات التطبيق، واضغط على ⋮ في أعلى اليمين، واختر السماح بالإعدادات المقيّدة، ثم عد وحاول مرة أخرى.</string>
     <string name="bridge_app_info_button">فتح معلومات التطبيق</string>
     <string name="bridge_apps_title">التطبيقات المعروضة على Mac</string>

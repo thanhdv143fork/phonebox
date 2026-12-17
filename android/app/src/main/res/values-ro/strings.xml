@@ -39,6 +39,9 @@
     <string name="bridge_access_idle">Accesul la notificări este permis, dar Android nu a pornit încă serviciul de ascultare. Deschide din nou acest ecran sau verifică setarea de baterie a aplicației PhoneBox.</string>
     <string name="bridge_access_granted">Accesul la notificări este permis.</string>
     <string name="bridge_access_button">Permite accesul la notificări</string>
+    <string name="notif_ask_message">Unele funcții PhoneBox au nevoie de acces la notificările acestui telefon. Atinge Permite, apoi activează PhoneBox în setările pe care le deschide Android.</string>
+    <string name="notif_ask_allow">Permite</string>
+    <string name="notif_ask_later">Nu acum</string>
     <string name="bridge_restricted_help">Dacă comutatorul este gri (Android 13 și versiunile ulterioare): deschide „Informații despre aplicație”, atinge ⋮ în dreapta sus, alege „Permite setările restricționate”, apoi revino și încearcă din nou.</string>
     <string name="bridge_app_info_button">Deschide „Informații despre aplicație”</string>
     <string name="bridge_apps_title">Aplicații afișate pe Mac</string>

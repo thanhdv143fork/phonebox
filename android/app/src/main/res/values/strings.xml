@@ -44,6 +44,9 @@
     <string name="bridge_access_idle">Notification access is allowed, but Android has not started the listener yet. Open this screen again, or check PhoneBox\'s battery setting.</string>
     <string name="bridge_access_granted">Notification access is allowed.</string>
     <string name="bridge_access_button">Allow notification access</string>
+    <string name="notif_ask_message">Some PhoneBox features need access to this phone’s notifications. Tap Allow, then turn PhoneBox on in the settings Android opens.</string>
+    <string name="notif_ask_allow">Allow</string>
+    <string name="notif_ask_later">Not now</string>
     <string name="bridge_restricted_help">If the switch is greyed out (Android 13 and later): open App info, tap ⋮ at the top right, choose Allow restricted settings, then come back and try again.</string>
     <string name="bridge_app_info_button">Open App info</string>
     <string name="bridge_apps_title">Apps shown on the Mac</string>

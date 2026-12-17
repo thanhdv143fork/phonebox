@@ -44,6 +44,9 @@
     <string name="bridge_access_missing">ยังไม่ได้อนุญาตการเข้าถึงการแจ้งเตือน PhoneBox ต้องใช้เพื่อดูการแจ้งเตือนของคุณ</string>
     <string name="bridge_access_granted">อนุญาตการเข้าถึงการแจ้งเตือนแล้ว</string>
     <string name="bridge_access_button">อนุญาตการเข้าถึงการแจ้งเตือน</string>
+    <string name="notif_ask_message">ฟีเจอร์บางอย่างของ PhoneBox ต้องเข้าถึงการแจ้งเตือนของโทรศัพท์เครื่องนี้ แตะอนุญาต แล้วเปิด PhoneBox ในการตั้งค่าที่ Android เปิดขึ้น</string>
+    <string name="notif_ask_allow">อนุญาต</string>
+    <string name="notif_ask_later">ไว้ภายหลัง</string>
     <string name="bridge_restricted_help">หากสวิตช์เป็นสีเทา (Android 13 ขึ้นไป): เปิดข้อมูลแอป แตะ ⋮ ที่มุมขวาบน เลือกอนุญาตการตั้งค่าที่ถูกจำกัด แล้วกลับมาลองอีกครั้ง</string>
     <string name="bridge_app_info_button">เปิดข้อมูลแอป</string>
     <string name="bridge_apps_title">แอปที่แสดงบน Mac</string>

@@ -44,6 +44,9 @@
     <string name="bridge_access_missing">Доступ к уведомлениям ещё не разрешён. PhoneBox нужен он, чтобы видеть ваши уведомления.</string>
     <string name="bridge_access_granted">Доступ к уведомлениям разрешён.</string>
     <string name="bridge_access_button">Разрешить доступ к уведомлениям</string>
+    <string name="notif_ask_message">Некоторым функциям PhoneBox нужен доступ к уведомлениям этого телефона. Нажмите «Разрешить», затем включите PhoneBox в настройках, которые откроет Android.</string>
+    <string name="notif_ask_allow">Разрешить</string>
+    <string name="notif_ask_later">Не сейчас</string>
     <string name="bridge_restricted_help">Если переключатель неактивен (Android 13 и новее): откройте «О приложении», нажмите ⋮ в правом верхнем углу, выберите «Разрешить ограниченные настройки», затем вернитесь и повторите.</string>
     <string name="bridge_app_info_button">Открыть «О приложении»</string>
     <string name="bridge_apps_title">Приложения, показываемые на Mac</string>

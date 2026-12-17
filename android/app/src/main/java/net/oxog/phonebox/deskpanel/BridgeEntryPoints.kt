@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.provider.Settings
 
 /**
  * "Send to Mac" appears in the text-selection menu, the Share sheet and the Quick Settings tile list, a long press on a
@@ -39,4 +40,9 @@ object BridgeEntryPoints {
         else if (!on && current == PackageManager.COMPONENT_ENABLED_STATE_ENABLED)
             pm.setComponentEnabledSetting(component, PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, PackageManager.DONT_KILL_APP)
     }
+
+    // the setting is "pkg/Class:pkg/Class": compare whole package names, so another app whose name starts with ours does not count
+    fun notificationAccessAllowed(context: Context): Boolean =
+        Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners")?.split(':')
+            ?.any { ComponentName.unflattenFromString(it)?.packageName == context.packageName } == true
 }

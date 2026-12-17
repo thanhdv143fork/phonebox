@@ -46,6 +46,9 @@
     <string name="bridge_access_missing">Η πρόσβαση στις ειδοποιήσεις δεν έχει επιτραπεί ακόμη. Το PhoneBox τη χρειάζεται για να βλέπει τις ειδοποιήσεις σου.</string>
     <string name="bridge_access_granted">Η πρόσβαση στις ειδοποιήσεις επιτρέπεται.</string>
     <string name="bridge_access_button">Να επιτρέπεται η πρόσβαση στις ειδοποιήσεις</string>
+    <string name="notif_ask_message">Ορισμένες λειτουργίες του PhoneBox χρειάζονται πρόσβαση στις ειδοποιήσεις αυτού του τηλεφώνου. Πατήστε Να επιτρέπεται και μετά ενεργοποιήστε το PhoneBox στις ρυθμίσεις που ανοίγει το Android.</string>
+    <string name="notif_ask_allow">Να επιτρέπεται</string>
+    <string name="notif_ask_later">Όχι τώρα</string>
     <string name="bridge_restricted_help">Αν ο διακόπτης είναι γκριζαρισμένος (Android 13 και νεότερο): άνοιξε τις Πληροφορίες εφαρμογής, πάτησε ⋮ πάνω δεξιά, επίλεξε Να επιτρέπονται οι περιορισμένες ρυθμίσεις και ξαναδοκίμασε.</string>
     <string name="bridge_app_info_button">Άνοιγμα πληροφοριών εφαρμογής</string>
     <string name="bridge_apps_title">Εφαρμογές που εμφανίζονται στο Mac</string>
