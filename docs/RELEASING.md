@@ -5,11 +5,13 @@
 3. Run `python tools/check-release.py`, `./gradlew lintDebug assembleDebug` in `android`, the agent tests, `npm test` in `tools/ui-tests`, and
    `pwsh tools/test-install-apk.ps1` on Windows. Build and verify the release-signed APK.
 4. Commit the reviewed scope, push `main`, and wait for the build and Pages workflows to pass.
-5. Run the **release** workflow on that commit. Use a draft for artifact review, or publish after the gates pass.
+5. Run the **release** workflow on that commit. Use a draft for artifact review, or publish after the gates pass. Leave
+   **build_macos** checked to attempt both macOS builds. Clear it when the release should proceed without waiting for macOS runners.
 
-The release workflow reuses the build checks, then tests and smoke-runs the agent on native Windows x64/ARM64,
-Linux x64/ARM64, and macOS ARM64/Intel runners. It builds the signed APK, signs the macOS agent with PhoneBox's own certificate, creates
-provenance attestations and SHA-256 checksums, and publishes the release notes from the changelog.
+The release workflow reuses the build checks and runs the release-specific macOS checks during packaging. It requires
+the Android APK and the Windows x64/ARM64 and Linux x64/ARM64 packages. Each macOS ARM64 or Intel job that passes contributes
+its signed ZIP and DMG. An unavailable macOS package is recorded in the workflow summary and release notes. The workflow creates
+provenance attestations and SHA-256 checksums for the files it publishes.
 The reusable artifact contract also checks the real upload/download boundary with transfer fixtures: exact release
 filenames and hashes, exclusion of debug intermediates, and the actual demo's Pages tar format. It never publishes
 a release or deploys Pages. Changes to Pages deployment still need a successful Pages workflow on `main`.
@@ -43,8 +45,8 @@ Winget manifests are prepared for submission; generation alone does not mean the
 
 An agent running from `PhoneBox.app` updates itself from the release's DMG (`UpdateService.UpdateBundleAsync`): it downloads
 `PhoneBox-<version>-<rid>.dmg`, checks it against `SHA256SUMS-<version>.txt`, copies the new app out of the image, verifies its signature,
-swaps it for the running app (two renames in the same folder) and restarts. So a release must carry a DMG for every macOS `rid`, named
-`PhoneBox-<version>-<rid>.dmg`, or apps on that `rid` see no update; a folder the user cannot write to (an admin-only /Applications)
+swaps it for the running app (two renames in the same folder) and restarts. If a release omits the DMG for a macOS `rid`,
+apps on that `rid` see no update from that release. A folder the user cannot write to (an admin-only /Applications)
 makes the update fail with a message instead.
 
 The agent zips are self-contained single files: each one carries its own .NET runtime, so .NET security fixes
@@ -57,7 +59,7 @@ and `PHONEBOX_KEY_PASSWORD`. Keep the original Android signing key: an incompati
 while preserving the installed app and its data. Never commit the key or its passwords.
 
 The macOS agent is signed with a self-signed certificate made once with `tools/make-macos-signing-cert.sh`
-(secrets `MACOS_SIGNING_P12_BASE64` and `MACOS_SIGNING_P12_PASSWORD`; the release stops without them). Every release
+(secrets `MACOS_SIGNING_P12_BASE64` and `MACOS_SIGNING_P12_PASSWORD`; the macOS jobs fail without them). Every signed macOS release
 then has the same designated requirement, `identifier "net.oxog.phonebox.agent"` plus that certificate, so macOS keeps
 the Accessibility permission across updates. Keep the certificate: a new one, a new identifier or the hardened runtime
 (library validation would refuse the native libraries next to the agent) makes every Mac user grant it again. The

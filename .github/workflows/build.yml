@@ -6,6 +6,11 @@ on:
   pull_request:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      skip_macos:
+        description: Run the macOS checks in the release packaging job instead
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -128,9 +133,8 @@ jobs:
           - { os: windows-latest, rid: win-x64, tfm: net10.0-windows10.0.19041.0 }
           - { os: windows-11-arm, rid: win-arm64, tfm: net10.0-windows10.0.19041.0 }
           - { os: ubuntu-latest, rid: linux-x64, tfm: net10.0 }
-          - { os: macos-latest, rid: osx-arm64, tfm: net10.0 }
     runs-on: ${{ matrix.os }}
-    steps:
+    steps: &agent_checks
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
@@ -271,6 +275,16 @@ jobs:
         with:
           name: phonebox-agent-${{ matrix.rid }}
           path: out/
+
+  agent-macos:
+    if: ${{ !inputs.skip_macos }}
+    name: Agent (${{ matrix.rid }})
+    strategy:
+      matrix:
+        include:
+          - { os: macos-latest, rid: osx-arm64, tfm: net10.0 }
+    runs-on: ${{ matrix.os }}
+    steps: *agent_checks
 
   artifact-transfer:
     name: Artifact transfer contract

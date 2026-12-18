@@ -7,12 +7,16 @@ name: release
 # key as repository secrets: PHONEBOX_KEYSTORE_BASE64 (base64 of the .jks / .keystore file), PHONEBOX_STORE_PASSWORD,
 # PHONEBOX_KEY_ALIAS and PHONEBOX_KEY_PASSWORD. Without them the workflow stops before publishing anything.
 # The macOS agent is signed with PhoneBox's own certificate, MACOS_SIGNING_P12_BASE64 and MACOS_SIGNING_P12_PASSWORD
-# (tools/make-macos-signing-cert.sh); without them the workflow stops too.
+# (tools/make-macos-signing-cert.sh). macOS packages are published only for architectures whose job passes.
 on:
   workflow_dispatch:
     inputs:
       draft:
         description: Create the release as a draft
+        type: boolean
+        default: true
+      build_macos:
+        description: Attempt Apple Silicon and Intel builds before publishing
         type: boolean
         default: true
 
@@ -26,6 +30,8 @@ concurrency:
 jobs:
   checks:
     uses: ./.github/workflows/build.yml
+    with:
+      skip_macos: true
 
   version:
     needs: checks
@@ -89,13 +95,11 @@ jobs:
           - { os: windows-11-arm, rid: win-arm64, tfm: net10.0-windows10.0.19041.0 }
           - { os: ubuntu-latest, rid: linux-x64, tfm: net10.0 }
           - { os: ubuntu-24.04-arm, rid: linux-arm64, tfm: net10.0 }
-          - { os: macos-latest, rid: osx-arm64, tfm: net10.0 }
-          - { os: macos-15-intel, rid: osx-x64, tfm: net10.0 }
     runs-on: ${{ matrix.os }}
     permissions:
       contents: read
       actions: read # SignPath fetches the unsigned agent from this run's artifacts
-    steps:
+    steps: &agent_release_steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
@@ -108,8 +112,8 @@ jobs:
       - name: Publish (self-contained, single file)
         run: dotnet publish agent/PhoneBox.Agent -c Release -f ${{ matrix.tfm }} -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -o out --nologo
       # PhoneBox's own certificate (tools/make-macos-signing-cert.sh): every release has the same designated
-      # requirement, so macOS keeps the Accessibility permission across updates (#269). Without the secrets the release
-      # stops: an ad hoc signature would make every Mac lose the permission again.
+      # requirement, so macOS keeps the Accessibility permission across updates (#269). A missing certificate fails
+      # this macOS job, since an ad hoc signature would make every Mac lose the permission again.
       - name: Sign the macOS agent
         if: startsWith(matrix.rid, 'osx-')
         uses: ./.github/actions/sign-macos-agent
@@ -193,9 +197,24 @@ jobs:
         with:
           name: release-agent-${{ matrix.rid }}
           path: dist/
+          if-no-files-found: error
+
+  agent-macos:
+    needs: version
+    if: ${{ inputs.build_macos }}
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, rid: osx-arm64, tfm: net10.0 }
+          - { os: macos-15-intel, rid: osx-x64, tfm: net10.0 }
+    runs-on: ${{ matrix.os }}
+    steps: *agent_release_steps
 
   publish:
-    needs: [version, apk, agent]
+    needs: [version, apk, agent, agent-macos]
+    if: ${{ !cancelled() && needs.version.result == 'success' && needs.apk.result == 'success' && needs.agent.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -208,18 +227,46 @@ jobs:
           path: dist
           pattern: release-*
           merge-multiple: true
+      - name: Validate artifact set and report missing macOS packages
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          v="$VERSION"
+          required=("PhoneBox-$v.apk" "PhoneBox-$v-win-x64-setup.exe")
+          for rid in win-x64 win-arm64 linux-x64 linux-arm64; do
+            required+=("PhoneBoxAgent-$v-$rid.zip")
+          done
+          for arch in x64 arm64; do
+            required+=("PhoneBoxAgent-$v-linux-$arch.tar.gz" "PhoneBox-$v-linux-$arch.deb")
+          done
+          required+=("PhoneBox-$v-linux-x86_64.rpm" "PhoneBox-$v-linux-aarch64.rpm")
+          for file in "${required[@]}"; do
+            if [ ! -s "dist/$file" ]; then echo "::error::Missing required release package $file"; exit 1; fi
+          done
+
+          expected="${#required[@]}"
+          : > macos-notes.md
+          for rid in osx-arm64 osx-x64; do
+            zip="dist/PhoneBoxAgent-$v-$rid.zip"
+            dmg="dist/PhoneBox-$v-$rid.dmg"
+            if [ -s "$zip" ] && [ -s "$dmg" ]; then
+              expected=$((expected + 2))
+              continue
+            fi
+            rm -f -- "$zip" "$dmg"
+            echo "::warning::macOS $rid is unavailable in this release"
+            printf 'macOS `%s` is unavailable in this release.\n\n' "$rid" >> macos-notes.md
+          done
+          if [ "$(find dist -mindepth 1 -maxdepth 1 | wc -l)" -ne "$expected" ]; then
+            echo '::error::Unexpected files in the release package set'
+            exit 1
+          fi
+          cat macos-notes.md >> "$GITHUB_STEP_SUMMARY"
       - name: Attest release artifacts
         id: provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: |
-            dist/*.apk
-            dist/*.zip
-            dist/*.tar.gz
-            dist/*.deb
-            dist/*.rpm
-            dist/*.dmg
-            dist/*.exe
+          subject-path: dist/*
       - name: Save the provenance bundle
         env:
           BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
@@ -227,21 +274,6 @@ jobs:
       - name: Checksums
         working-directory: dist
         run: |
-          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 17
-          test "$(find . -maxdepth 1 -type f -name '*.zip' | wc -l)" -eq 6
-          test -f "PhoneBoxAgent-${{ needs.version.outputs.version }}-win-arm64.zip"
-          test "$(find . -maxdepth 1 -type f -name '*.tar.gz' | wc -l)" -eq 2
-          test -f "PhoneBoxAgent-${{ needs.version.outputs.version }}-linux-x64.tar.gz"
-          test -f "PhoneBoxAgent-${{ needs.version.outputs.version }}-linux-arm64.tar.gz"
-          test "$(find . -maxdepth 1 -type f -name '*.deb' | wc -l)" -eq 2
-          test -f "PhoneBox-${{ needs.version.outputs.version }}-linux-x64.deb"
-          test -f "PhoneBox-${{ needs.version.outputs.version }}-linux-arm64.deb"
-          test "$(find . -maxdepth 1 -type f -name '*.rpm' | wc -l)" -eq 2
-          test -f "PhoneBox-${{ needs.version.outputs.version }}-linux-x86_64.rpm"
-          test -f "PhoneBox-${{ needs.version.outputs.version }}-linux-aarch64.rpm"
-          test "$(find . -maxdepth 1 -type f -name '*.dmg' | wc -l)" -eq 2
-          test "$(find . -maxdepth 1 -type f -name '*-setup.exe' | wc -l)" -eq 1
-          test "$(find . -maxdepth 1 -type f -name '*.apk' | wc -l)" -eq 1
           sha256sum * > "SHA256SUMS-${{ needs.version.outputs.version }}.txt"
           cat "SHA256SUMS-${{ needs.version.outputs.version }}.txt"
       - name: Release notes from CHANGELOG.md
@@ -252,6 +284,10 @@ jobs:
           section "$v" > notes.md
           [ -s notes.md ] || section Unreleased > notes.md
           [ -s notes.md ] || echo "PhoneBox $v" > notes.md
+          if [ -s macos-notes.md ]; then
+            printf '\n' >> notes.md
+            cat macos-notes.md >> notes.md
+          fi
           cat >> notes.md <<'EOF'
 
           ---
