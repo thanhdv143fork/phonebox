@@ -401,10 +401,16 @@ test('the column follows the header when the header grows', async ({ page }) => 
   await page.setViewportSize({ width: 820, height: 700 });
   await page.goto('/settings/#s/layout'); // the list's own scroll is not part of this: the column is at its top
   await expect.poll(() => page.evaluate(() => document.getElementById('hdr').offsetHeight)).toBeGreaterThan(61);
-  const header = await page.evaluate(() => document.getElementById('hdr').offsetHeight);
-  await expect(page.locator('#nav'), 'the column starts under the header, whatever its height').toHaveCSS('top', `${header}px`);
-  await expect.poll(() => page.evaluate(() => Math.round(document.querySelector('.idx-filter input').getBoundingClientRect().top)))
-    .toBeGreaterThanOrEqual(await page.evaluate(() => Math.round(document.getElementById('hdr').getBoundingClientRect().bottom) - 1));
+  await expect.poll(() => page.evaluate(() => {
+    const header = document.getElementById('hdr');
+    const nav = document.getElementById('nav');
+    return parseFloat(getComputedStyle(nav).top) - header.offsetHeight;
+  }), { message: 'the column starts under the header, whatever its height' }).toBe(0);
+  await expect.poll(() => page.evaluate(() => {
+    const filter = document.querySelector('.idx-filter input').getBoundingClientRect();
+    const header = document.getElementById('hdr').getBoundingClientRect();
+    return Math.round(filter.top) - Math.round(header.bottom);
+  })).toBeGreaterThanOrEqual(-1);
 });
 
 test('stacked at a narrow width, the setting that opens is on screen', async ({ page }) => {
@@ -785,9 +791,9 @@ test('switched-off integrations fold under their area, and a draft switch does n
 
 test('the header says which select is the theme of this page and which is the language', async ({ page }) => {
   await page.goto('/settings/#s/layout');
-  await expect(page.locator('label.hdr-sel', { has: page.locator('#themeSel') })).toContainText('Theme');
-  await expect(page.locator('label.hdr-sel', { has: page.locator('#themeSel') })).toHaveAttribute('title', /this settings page/);
-  await expect(page.locator('label.hdr-sel', { has: page.locator('#langSel') })).toContainText('Language');
+  await expect(page.locator('label.hdr-field', { has: page.locator('#themeSel') })).toContainText('Theme');
+  await expect(page.locator('label.hdr-field', { has: page.locator('#themeSel') })).toHaveAttribute('title', /this settings page/);
+  await expect(page.locator('label.hdr-field', { has: page.locator('#langSel') })).toContainText('Language');
 });
 
 test('Display is split into headed groups, and each keeps its fields', async ({ page }) => {
